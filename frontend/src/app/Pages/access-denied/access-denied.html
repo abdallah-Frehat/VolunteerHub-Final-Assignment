@@ -1,0 +1,15 @@
+<app-breadcrumbs />
+<section class="container section-space">
+  <p class="eyebrow">ACCESS CONTROL · F31</p>
+  <h1>Access denied</h1>
+  <p class="lead">
+    Your signed-in role ({{ session.role() ?? 'none' }}) cannot open this workspace section.
+    @if (required) {
+      Required role(s): {{ required }}.
+    }
+  </p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" routerLink="/dashboard">Return to workspace</a>
+    <a class="btn btn-outline-primary" routerLink="/">Back to public site</a>
+  </div>
+</section>

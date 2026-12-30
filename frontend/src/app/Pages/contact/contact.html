@@ -1,0 +1,73 @@
+<section class="container section-space">
+  <h1 class="mb-3">Contact us</h1>
+  <p class="lead">Ask about a shift, your account, or organizing an event.</p>
+  <div class="columns">
+    <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div>
+        <label class="form-label" for="ct-topic">What is it about?</label>
+        <select id="ct-topic" class="form-select" formControlName="topic">
+          @for (topic of topics; track topic) {
+            <option [value]="topic">{{ topic }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ct-message">Your message</label>
+        <textarea
+          id="ct-message"
+          class="form-control"
+          rows="6"
+          formControlName="message"
+          [attr.aria-invalid]="submitted() && form.controls.message.invalid"
+          aria-describedby="ct-message-error"
+        ></textarea>
+        <small id="ct-message-error" class="text-danger">
+          @if (submitted() && form.controls.message.invalid) {
+            {{ form.controls.message.hasError('maxlength') ? 'Use at most 1500 characters.' : 'Write your message first.' }}
+          }
+        </small>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Write the email</button>
+        <p class="small mt-2 mb-0">Your mail app opens with this message ready to send.</p>
+      </div>
+      <div role="status">
+        @if (draft(); as link) {
+          <p class="alert alert-info mb-0">
+            Send the message from your mail app. Did it not open?
+            <a [href]="link">Open the email</a>, or write to {{ email }}.
+          </p>
+        }
+      </div>
+    </form>
+
+    <div class="quick">
+      <h2>Quick answers</h2>
+      <details>
+        <summary>I can’t make it to my shift</summary>
+        <p>
+          Open <a routerLink="/dashboard/my-shifts">My shifts</a>, press the shift, and cancel it. You can do
+          this up to 24 hours before it starts.
+        </p>
+      </details>
+      <details>
+        <summary>The QR code did not work</summary>
+        <p>Go to the coordinator at the event. They can record your attendance by hand during the shift.</p>
+      </details>
+      <details>
+        <summary>When will I hear about my request?</summary>
+        <p>As soon as a coordinator reviews it. The answer appears under the bell at the top of your workspace.</p>
+      </details>
+      <details>
+        <summary>My hours are missing</summary>
+        <p>
+          Hours are added when you check in. Look in <a routerLink="/dashboard/history">My hours</a> first, then
+          write to us with the name of the event.
+        </p>
+      </details>
+      <p class="direct">
+        Prefer to write directly?<br /><a [href]="'mailto:' + email">{{ email }}</a>
+      </p>
+    </div>
+  </div>
+</section>

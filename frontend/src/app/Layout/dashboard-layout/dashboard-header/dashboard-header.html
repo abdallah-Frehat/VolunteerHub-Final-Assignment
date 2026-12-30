@@ -1,0 +1,49 @@
+<header class="sb-topnav navbar dashboard-topbar">
+  <a class="navbar-brand brand" routerLink="/dashboard">
+    <img src="/brand.svg" width="30" height="30" alt="" />VolunteerHub
+  </a>
+  <button
+    type="button"
+    class="icon-button"
+    id="sidebarToggle"
+    aria-label="Toggle sidebar"
+    aria-controls="layoutSidenav_nav"
+    [attr.aria-expanded]="sidebarOpen()"
+    (click)="toggle.emit()"
+  >
+    ☰
+  </button>
+  <a class="back-to-site" routerLink="/">Explore public site →</a>
+  <div class="topbar-tools">
+    <app-notification-bell />
+    <span class="foundation-badge">{{ session.role() ?? 'Session' }}</span>
+    <div class="dropdown account-menu">
+      <button
+        class="account-button"
+        type="button"
+        (click)="account.update((value) => !value)"
+        [attr.aria-expanded]="account()"
+        aria-controls="account-dropdown"
+      >
+        <span class="user-avatar">{{ session.displayName().charAt(0).toUpperCase() }}</span>
+        <span class="account-copy"
+          >{{ session.displayName() }}<small>{{ session.role() ?? 'Not signed in' }}</small></span
+        >
+        ▾
+      </button>
+      @if (account()) {
+        <div id="account-dropdown" class="dropdown-menu dropdown-menu-end show">
+          <a class="dropdown-item" routerLink="/dashboard/profile" (click)="account.set(false)"
+            >My profile</a
+          >
+          <a class="dropdown-item" routerLink="/" (click)="account.set(false)"
+            >Back to public site</a
+          >
+          <a class="dropdown-item" routerLink="/about" (click)="account.set(false)">How it works</a>
+          <hr class="dropdown-divider" />
+          <button type="button" class="dropdown-item" (click)="onLogout()">Sign out</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

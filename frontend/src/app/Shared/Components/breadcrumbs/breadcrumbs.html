@@ -1,0 +1,16 @@
+@let crumbs = items();
+@if (crumbs.length) {
+  <nav class="vh-breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      @for (crumb of crumbs; track trackBreadcrumb($index, crumb); let last = $last) {
+        <li>
+          @if (last || !crumb.link) {
+            <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
+          } @else {
+            <a [routerLink]="crumb.url">{{ crumb.label }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

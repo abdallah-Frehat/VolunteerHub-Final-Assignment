@@ -1,0 +1,91 @@
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="3" layout="rows" label="Loading your overview…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Your overview could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="retry$.next()"
+  />
+} @else if (figures(); as data) {
+  <dl class="kpis">
+    <div class="panel">
+      <dt>Total hours</dt>
+      <dd data-testid="my-total-hours">{{ data.totalHours | number: '1.0-2' }}</dd>
+      <dd class="period">From {{ data.attended === 1 ? '1 shift' : data.attended + ' shifts' }} you attended</dd>
+    </div>
+    <div class="panel">
+      <dt>Hours this month</dt>
+      <dd data-testid="my-month-hours">{{ data.hoursThisMonth | number: '1.0-2' }}</dd>
+      <dd class="period">Credited hours</dd>
+    </div>
+    <div class="panel">
+      <dt>Attendance rate</dt>
+      <dd data-testid="my-rate">{{ data.rate === null ? '–' : (data.rate | number: '1.0-0') + '%' }}</dd>
+      <dd class="period">
+        {{ data.finished ? data.attended + ' of ' + data.finished + ' finished shifts' : 'No finished shifts yet' }}
+      </dd>
+    </div>
+    <div class="panel">
+      <dt>Awaiting review</dt>
+      <dd data-testid="my-pending">{{ data.pending }}</dd>
+      <dd class="period">Requests a coordinator has not answered yet</dd>
+    </div>
+  </dl>
+
+  <div class="row g-4 mt-0">
+    <section class="col-xl-7" aria-labelledby="next-heading">
+      <div class="panel h-100">
+        <h2 id="next-heading">Your next shift</h2>
+        @if (next(); as row) {
+          @let item = row.item;
+          <p class="when" data-testid="next-when">{{ row.when }}</p>
+          <p class="next-title">
+            <a [routerLink]="['/events', item.eventId]">{{ item.eventTitle }}</a>
+            <span>{{ item.shiftTitle }}</span>
+          </p>
+          <p class="mb-1">
+            {{ item.shiftStartTime | date: 'EEEE, MMMM d' }}, {{ item.shiftStartTime | date: 'shortTime' }} –
+            {{ item.shiftEndTime | date: 'shortTime' }}
+          </p>
+          <p class="mb-2">{{ item.eventLocation }}, {{ item.eventCity }}</p>
+          <app-badge [status]="item.status" />
+          @if (row.checkIn) {
+            <a class="btn btn-primary d-flex mt-3" routerLink="/dashboard/check-in" [queryParams]="{ scan: 1 }">
+              Scan QR code
+            </a>
+          }
+
+          @if (later().length) {
+            <h3>After that</h3>
+            <ul>
+              @for (item of later(); track item.shiftSignupId) {
+                <li>
+                  <span>
+                    <a [routerLink]="['/events', item.eventId]">{{ item.eventTitle }}</a>
+                    <small>
+                      {{ item.shiftStartTime | date: 'EEE, MMM d' }}, {{ item.shiftStartTime | date: 'shortTime' }} ·
+                      {{ item.shiftTitle }}
+                    </small>
+                  </span>
+                  <app-badge [status]="item.status" />
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="mt-3">You have no shift coming up.</p>
+          <a class="btn btn-outline-primary" routerLink="/events">Find events</a>
+        }
+      </div>
+    </section>
+
+    <section class="col-xl-5" aria-labelledby="my-hours-heading">
+      <div class="panel h-100">
+        <h2 id="my-hours-heading">Your hours per month</h2>
+        <app-hours-chart [points]="data.months" />
+      </div>
+    </section>
+  </div>
+}

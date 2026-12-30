@@ -1,0 +1,108 @@
+<header class="page-heading">
+  <div>
+    <h1>Volunteer directory</h1>
+    <p>
+      {{
+        session.isAdmin()
+          ? 'Every registered volunteer.'
+          : 'Volunteers who signed up for your events.'
+      }}
+    </p>
+  </div>
+</header>
+
+<section class="panel mb-4" aria-label="Filter volunteers">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="vd-search">Name or email</label>
+      <input
+        id="vd-search"
+        type="search"
+        class="form-control"
+        [value]="search()"
+        (change)="onFilter('search', $event)"
+      />
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="vd-city">City (exact name)</label>
+      <input
+        id="vd-city"
+        class="form-control"
+        [value]="city()"
+        (change)="onFilter('city', $event)"
+      />
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label" for="vd-skill">Skill</label>
+      <select id="vd-skill" class="form-select" (change)="onFilter('skillId', $event)">
+        <option value="" [selected]="skillId() === null">All skills</option>
+        @for (skill of skills(); track skill.id) {
+          <option [value]="skill.id" [selected]="skill.id === skillId()">{{ skill.name }}</option>
+        }
+      </select>
+    </div>
+    @if (filtered()) {
+      <div class="col-12">
+        <button type="button" class="text-link" (click)="onClear()">Clear filters</button>
+      </div>
+    }
+  </div>
+</section>
+
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="4" layout="rows" label="Loading volunteers…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Volunteers could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next()"
+  />
+} @else if (current.data.items.length) {
+  <div class="panel table-responsive mb-3">
+    <table class="table align-middle">
+      <caption class="visually-hidden">
+        Volunteers
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Volunteer</th>
+          <th scope="col">Phone</th>
+          <th scope="col">City</th>
+          <th scope="col" class="text-end">Total hours</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (person of current.data.items; track person.userId) {
+          <tr>
+            <td>
+              {{ person.fullName }}
+              @if (!person.isActive) {
+                <span class="status status-Cancelled">Inactive</span>
+              }
+              <small class="d-block">{{ person.email }}</small>
+            </td>
+            <td>{{ person.phoneNumber || '—' }}</td>
+            <td>{{ person.city || '—' }}</td>
+            <td class="text-end">{{ person.totalHours | number: '1.0-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager
+    [page]="current.data.page"
+    [pageSize]="current.data.pageSize"
+    [total]="current.data.total"
+    (pageChange)="onPage($event)"
+  />
+} @else {
+  <app-empty-state
+    [heading]="filtered() ? 'No volunteers match' : 'No volunteers yet'"
+    [message]="filtered() ? 'Try other filters.' : ''"
+    [showRetry]="false"
+    [showClear]="filtered()"
+    (clearFilters)="onClear()"
+  />
+}

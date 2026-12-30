@@ -1,0 +1,95 @@
+<div class="container detail-page">
+  <a class="text-link mb-4" routerLink="/events">← All events</a>
+
+  @let current = state();
+  @if (notFound()) {
+    <app-event-not-found />
+  } @else if (current.status === 'loading') {
+    <app-skeleton-list [count]="2" layout="rows" label="Loading event…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="This event could not be loaded"
+      [message]="current.info.message"
+      [showClear]="false"
+      (retry)="onRetry()"
+    />
+  } @else {
+    @let event = current.data;
+    <div class="row gy-5 gx-lg-5">
+      <div class="col-lg-7">
+        <app-cover-image class="detail-image" [src]="event.coverImageUrl" />
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+          @if (event.status !== 'Published') {
+            <app-badge [status]="event.status" />
+          }
+          @for (skill of event.requiredSkills; track skill.id) {
+            <span class="soft-tag">{{ skill.name }}</span>
+          }
+        </div>
+        <h1 class="detail-title">{{ event.title }}</h1>
+        <p class="detail-description">{{ event.description }}</p>
+      </div>
+
+      <aside class="col-lg-5">
+        <div class="panel event-summary">
+          <h2>When and where</h2>
+          <dl>
+            <dt>Starts</dt>
+            <dd>{{ event.startDate | date: 'EEEE, MMMM d, y, h:mm a' }}</dd>
+            <dt>Ends</dt>
+            <dd>{{ event.endDate | date: 'EEEE, MMMM d, y, h:mm a' }}</dd>
+            <dt>Location</dt>
+            <dd>{{ event.location }}, {{ event.city }}</dd>
+            @if (event.coordinatorName) {
+              <dt>Coordinator</dt>
+              <dd>{{ event.coordinatorName }}</dd>
+            }
+          </dl>
+          @if (groupLink(); as link) {
+            <h2>Your group</h2>
+            <p class="small">You are approved. Meet the team in the event's group.</p>
+            <a class="btn btn-primary mb-4" [href]="link" target="_blank" rel="noopener noreferrer">Join group</a>
+          }
+          <h2 id="shifts-heading">Shifts</h2>
+          @for (row of shifts(); track row.shift.id) {
+            <app-shift-choice
+              [shift]="row.shift"
+              [availability]="row.availability"
+              [signup]="row.signup"
+              [signupsStatus]="signups().status"
+              [now]="now()"
+              [role]="session.role()"
+              [returnUrl]="'/events/' + event.id"
+              [busy]="busyShiftId() === row.shift.id"
+              [locked]="busyShiftId() !== null"
+              [error]="shiftErrors()[row.shift.id]?.message ?? ''"
+              [hint]="row.hint"
+              (requested)="onRequest(row.shift)"
+              (cancelRequested)="cancelTarget.set(row.signup)"
+              (refresh)="onRefreshPlaces()"
+              (recheck)="loadSignups$.next({ quiet: false })"
+            />
+          } @empty {
+            <p class="small mb-0">No shifts have been added to this event yet.</p>
+          }
+          @if (shifts().length) {
+            <p class="small mt-3 mb-0">
+              A coordinator reviews every request. You can cancel up to 24 hours before a shift starts.
+            </p>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</div>
+
+@if (cancelTarget(); as target) {
+  <app-confirm-dialog
+    heading="Cancel this request?"
+    message="You can cancel up to 24 hours before the shift starts. You cannot request the same shift again after cancelling."
+    confirmLabel="Cancel request"
+    cancelLabel="Keep it"
+    (confirmed)="onCancelConfirmed()"
+    (cancelled)="cancelTarget.set(null)"
+  />
+}

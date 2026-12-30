@@ -1,0 +1,10 @@
+<div class="confirmation-backdrop" (click)="closeRequested.emit()">
+  <div #dialog class="confirmation-dialog" role="dialog" aria-modal="true" [attr.aria-label]="label() || null" tabindex="-1"
+       (click)="$event.stopPropagation()">
+    <ng-content select="[dialogHeading]" />
+    <ng-content select="[dialogBody]" />
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <ng-content select="[dialogActions]" />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<header class="page-heading">
+  <div>
+    <h1>Users and roles</h1>
+    <p>Change what people can do, or close their access.</p>
+  </div>
+</header>
+
+<section class="panel mb-4" aria-label="Filter users">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="au-search">Name or email</label>
+      <input
+        id="au-search"
+        type="search"
+        class="form-control"
+        [value]="search()"
+        (change)="onFilter('search', $event)"
+      />
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label" for="au-role">Role</label>
+      <select id="au-role" class="form-select" (change)="onFilter('role', $event)">
+        <option value="" [selected]="!role()">All</option>
+        @for (option of roles; track option) {
+          <option [value]="option" [selected]="role() === option">{{ option }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label" for="au-active">Account</label>
+      <select id="au-active" class="form-select" (change)="onFilter('isActive', $event)">
+        <option value="" [selected]="!isActive()">All</option>
+        <option value="true" [selected]="isActive() === 'true'">Active</option>
+        <option value="false" [selected]="isActive() === 'false'">Inactive</option>
+      </select>
+    </div>
+    @if (filtered()) {
+      <div class="col-12">
+        <button type="button" class="text-link" (click)="onClear()">Clear filters</button>
+      </div>
+    }
+  </div>
+</section>
+
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="5" layout="rows" label="Loading users…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Users could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next({ quiet: false })"
+  />
+} @else if (current.data.items.length) {
+  <ul class="list-unstyled mb-0">
+    @for (user of current.data.items; track user.id) {
+      <li class="panel mb-3">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-5">
+            <strong>{{ user.fullName }}</strong>
+            @if (user.id === session.userId()) {
+              <span class="soft-tag ms-1">You</span>
+            }
+            @if (!user.isActive) {
+              <span class="status status-Cancelled ms-1">Inactive</span>
+            }
+            <small class="d-block text-break">{{ user.email }}</small>
+            <small class="d-block">
+              @if (user.phoneNumber) {
+                {{ user.phoneNumber }} ·
+              }
+              Joined {{ user.createdAt | date: 'mediumDate' }}
+            </small>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <select
+              class="form-select"
+              [attr.aria-label]="'Role of ' + user.fullName"
+              [disabled]="busyId() !== null"
+              (change)="onRole(user, $event)"
+            >
+              @for (option of roles; track option) {
+                <option [value]="option" [selected]="option === user.roleName">{{ option }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              [disabled]="busyId() !== null"
+              [attr.aria-label]="(user.isActive ? 'Deactivate ' : 'Activate ') + user.fullName"
+              (click)="onActive(user)"
+            >
+              {{ busyId() === user.id ? 'Saving…' : user.isActive ? 'Deactivate' : 'Activate' }}
+            </button>
+          </div>
+        </div>
+        @if (rowError()?.userId === user.id) {
+          <div class="alert alert-danger small mt-3 mb-0" role="alert">
+            {{ rowError()?.message }}
+          </div>
+        }
+      </li>
+    }
+  </ul>
+  <app-pager
+    [page]="current.data.page"
+    [pageSize]="current.data.pageSize"
+    [total]="current.data.totalCount"
+    (pageChange)="onPage($event)"
+  />
+} @else {
+  <app-empty-state
+    heading="No users found"
+    message="Try other filters or go back to the first page."
+    [showRetry]="false"
+    (clearFilters)="onClear()"
+  />
+}
+
+@if (pending(); as change) {
+  <app-confirm-dialog
+    [heading]="change.heading"
+    [message]="change.message"
+    [confirmLabel]="change.confirmLabel"
+    cancelLabel="Go back"
+    (confirmed)="onConfirmed()"
+    (cancelled)="pending.set(null)"
+  />
+}

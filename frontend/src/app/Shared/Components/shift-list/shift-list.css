@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.shift-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shift-choice:last-child {
+  border-bottom: 0;
+}
+
+.shift-choice strong,
+.shift-choice small {
+  display: block;
+}
+
+.shift-choice small {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}

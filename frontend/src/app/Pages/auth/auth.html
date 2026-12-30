@@ -1,0 +1,143 @@
+<section class="container section-space auth-page">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+      <div class="panel auth-panel">
+        @if (unconfirmedEmail(); as email) {
+        <h1>Confirm your email</h1>
+        @if (codeSent()) {
+          <p class="text-break">
+            We sent a 6-digit code to <strong>{{ email }}</strong>. Enter it to finish signing in.
+          </p>
+        } @else {
+          <div class="alert alert-danger text-break" role="alert">
+            Your account exists, but we could not send the code to {{ email }}. Try to send it again.
+          </div>
+        }
+        @if (inlineError()) {
+          <div class="alert alert-danger" role="alert">{{ inlineError() }}</div>
+        }
+        <form [formGroup]="codeForm" (ngSubmit)="submitCode()" novalidate>
+          <label class="form-label" for="email-code">Verification code</label>
+          <input
+            id="email-code"
+            class="form-control code"
+            formControlName="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="8"
+            aria-describedby="email-code-help"
+          />
+          @if (submitted() && codeForm.invalid) {
+            <small class="d-block text-danger">Enter the 6 digits from the email.</small>
+          }
+          <small id="email-code-help" class="d-block mt-1">
+            The code works for 15 minutes. Nothing there? Look in the spam folder.
+          </small>
+          <button type="submit" class="btn btn-primary w-100 mt-4" [disabled]="busy()">
+            {{ busy() ? 'Checking…' : 'Confirm and sign in' }}
+          </button>
+        </form>
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+          <button type="button" class="btn btn-outline-primary" [disabled]="resendWaits()" (click)="resend()">
+            {{ resendWaits() ? 'Send again in a minute' : 'Send a new code' }}
+          </button>
+          <button type="button" class="text-link" (click)="onBackToSignIn()">Back to sign in</button>
+        </div>
+        } @else {
+        <p class="eyebrow">VolunteerHub account</p>
+        <h1>{{ registerMode ? 'Create your volunteer account' : 'Sign in' }}</h1>
+        <p class="text-secondary">
+          {{ registerMode ? 'Create an account to request shifts and keep track of your hours.' : 'Sign in with your email and password to open the workspace.' }}
+        </p>
+
+        @if (inlineError()) {
+          <div class="alert alert-danger" role="alert">{{ inlineError() }}</div>
+        }
+        @if (session.session(); as current) {
+          <div class="alert alert-info small" role="status">
+            You are signed in as {{ current.fullName || current.email }}.
+            <button type="button" class="text-link" (click)="logout()">Sign out</button>
+          </div>
+        }
+
+        @if (registerMode) {
+          <form [formGroup]="registerForm" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="reg-name">Full name</label>
+              <input id="reg-name" class="form-control" formControlName="fullName" autocomplete="name" />
+              @if (submitted() && registerForm.controls.fullName.invalid) {
+                <small class="text-danger">Enter at least 2 characters.</small>
+              }
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="reg-phone">Phone number</label>
+              <input id="reg-phone" type="tel" class="form-control" formControlName="phoneNumber" autocomplete="tel" />
+              @if (submitted() && registerForm.controls.phoneNumber.invalid) {
+                <small class="text-danger">Enter 7 to 20 digits, spaces, hyphens, or a leading +.</small>
+              }
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="reg-email">Email address</label>
+              <input id="reg-email" type="email" class="form-control" formControlName="email" autocomplete="email" />
+              @if (submitted() && registerForm.controls.email.invalid) {
+                <small class="text-danger">Enter a valid email address.</small>
+              }
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="reg-password">Password</label>
+              <div class="input-group">
+                <input id="reg-password" class="form-control" [type]="visible() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" />
+                <button type="button" class="btn btn-outline-secondary" (click)="visible.update((v) => !v)">{{ visible() ? 'Hide' : 'Show' }}</button>
+              </div>
+              @if (submitted() && registerForm.controls.password.invalid) {
+                <small class="text-danger">Use 8 to 100 characters.</small>
+              }
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="reg-confirm">Confirm password</label>
+              <input id="reg-confirm" type="password" class="form-control" formControlName="confirmPassword" autocomplete="new-password" />
+              @if (submitted() && passwordMismatch()) {
+                <small class="text-danger">Passwords do not match.</small>
+              }
+            </div>
+            <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+              {{ busy() ? 'Creating account…' : 'Create account' }}
+            </button>
+          </form>
+        } @else {
+          <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="login-email">Email address</label>
+              <input id="login-email" type="email" class="form-control" formControlName="email" autocomplete="email" />
+              @if (submitted() && loginForm.controls.email.invalid) {
+                <small class="text-danger">Enter a valid email address.</small>
+              }
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="login-password">Password</label>
+              <div class="input-group">
+                <input id="login-password" class="form-control" [type]="visible() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" />
+                <button type="button" class="btn btn-outline-secondary" (click)="visible.update((v) => !v)">{{ visible() ? 'Hide' : 'Show' }}</button>
+              </div>
+              @if (submitted() && loginForm.controls.password.invalid) {
+                <small class="text-danger">Enter your password.</small>
+              }
+            </div>
+            <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+              {{ busy() ? 'Signing in…' : 'Sign in' }}
+            </button>
+          </form>
+        }
+
+        <p class="small text-secondary mt-4 mb-0">
+          {{ registerMode ? 'Already registered?' : 'New to VolunteerHub?' }}
+          <a class="text-link" [routerLink]="registerMode ? '/auth/login' : '/auth/register'" queryParamsHandling="preserve">
+            {{ registerMode ? 'Sign in' : 'Create an account' }}
+          </a>
+          · <a class="text-link" routerLink="/events">Browse events</a>
+        </p>
+        }
+      </div>
+    </div>
+  </div>
+</section>

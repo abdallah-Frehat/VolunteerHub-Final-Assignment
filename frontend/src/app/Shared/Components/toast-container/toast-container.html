@@ -1,0 +1,10 @@
+<div class="toast-stack" aria-live="polite">
+  @for (toast of toastService.items(); track toast.id) {
+    <app-toast
+      [type]="toast.type"
+      [title]="toast.title"
+      [message]="toast.message"
+      (dismissed)="toastService.remove(toast.id)"
+    />
+  }
+</div>

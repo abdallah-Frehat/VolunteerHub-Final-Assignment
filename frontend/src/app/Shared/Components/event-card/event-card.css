@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.event-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.event-photo {
+  height: 12rem;
+}
+
+.event-body {
+  padding: 1.25rem;
+}
+
+.event-body h3 {
+  margin: 0.6rem 0 0.4rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.event-date {
+  color: var(--orange);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}

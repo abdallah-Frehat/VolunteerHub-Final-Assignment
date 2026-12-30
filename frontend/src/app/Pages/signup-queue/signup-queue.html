@@ -1,0 +1,181 @@
+<header class="page-heading">
+  <div>
+    <h1>Volunteer requests</h1>
+    <p>Approve or reject the people who asked for a shift.</p>
+  </div>
+  @if (showAll()) {
+    <a class="btn btn-outline-primary" routerLink="." [queryParams]="{}">Events with new requests</a>
+  } @else {
+    <a class="btn btn-outline-primary" routerLink="." [queryParams]="{ show: 'all' }">Show all requests</a>
+  }
+</header>
+
+@if (eventId() === null && !showAll()) {
+  @let list = events();
+  @if (list.status === 'loading') {
+    <app-skeleton-list [count]="3" layout="rows" label="Loading events with new requests…" />
+  } @else if (list.status === 'error') {
+    <app-empty-state
+      heading="Requests could not be loaded"
+      [message]="list.info.message"
+      [showClear]="false"
+      (retry)="reload$.next({ quiet: false })"
+    />
+  } @else if (list.data.length) {
+    <section class="panel" aria-labelledby="waiting-heading">
+      <h2 id="waiting-heading" class="mb-3">Published events with new requests</h2>
+      <ul class="list-unstyled mb-0">
+        @for (event of list.data; track event.eventId) {
+          <li>
+            <a class="event" routerLink="." [queryParams]="{ eventId: event.eventId }">
+              <span>
+                <strong>{{ event.eventTitle }}</strong>
+                <small>{{ event.eventStartDate | date: 'mediumDate' }}</small>
+              </span>
+              <span class="count">{{ event.pendingSignups }} waiting</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <app-empty-state
+      heading="No new requests"
+      message="A published event appears here as soon as a volunteer asks for one of its shifts."
+      [showRetry]="false"
+      [showClear]="false"
+    />
+  }
+} @else {
+  @if (eventId() !== null) {
+    <a class="text-link mb-3" routerLink="." [queryParams]="{}">← Events with new requests</a>
+    <h2 class="mb-3">{{ eventTitle() || 'Requests for this event' }}</h2>
+  }
+  @let current = requests();
+  @if (current.status === 'loading') {
+    <app-skeleton-list [count]="3" layout="rows" label="Loading requests…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="Requests could not be loaded"
+      [message]="current.info.message"
+      [showClear]="false"
+      (retry)="reload$.next({ quiet: false })"
+    />
+  } @else {
+    @for (row of current.data.items; track row.signupId) {
+      <article class="panel mb-3">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <strong class="d-block">{{ row.volunteerName }}</strong>
+            <small class="d-block text-break">{{ row.volunteerEmail }}</small>
+            @if (row.volunteerSkills.length) {
+              <small class="d-block">Skills: {{ row.volunteerSkills.join(', ') }}</small>
+            }
+          </div>
+          <div class="col-md-4">
+            @if (showAll()) {
+              <strong class="d-block">{{ row.eventTitle }}</strong>
+            }
+            {{ row.shiftTitle }}
+            <small class="d-block">
+              {{ row.shiftStartTime | date: 'mediumDate' }},
+              {{ row.shiftStartTime | date: 'shortTime' }} –
+              {{ row.shiftEndTime | date: 'shortTime' }}
+            </small>
+            @if (row.status === 'Pending') {
+              <small class="d-block">{{ row.placesLeft }} of {{ row.capacity }} places left</small>
+            }
+          </div>
+          <div class="col-md-4">
+            <app-badge [status]="row.status" />
+            <small class="d-block mt-1">Requested {{ row.signedUpAt | date: 'medium' }}</small>
+            @if (row.decisionReason) {
+              <small class="d-block">Reason: {{ row.decisionReason }}</small>
+            }
+            @if (canDecide(row)) {
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="busyId() !== null"
+                  [attr.aria-label]="'Approve ' + row.volunteerName"
+                  (click)="onApprove(row)"
+                >
+                  {{ busyId() === row.signupId ? 'Saving…' : 'Approve' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  [disabled]="busyId() !== null"
+                  [attr.aria-label]="'Reject ' + row.volunteerName"
+                  (click)="rejecting.set(row)"
+                >
+                  Reject
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+        @if (rowError()?.signupId === row.signupId) {
+          <div class="alert alert-danger small mt-3 mb-0" role="alert">
+            {{ rowError()?.message }}
+          </div>
+        }
+      </article>
+    } @empty {
+      <app-empty-state
+        [heading]="showAll() ? 'No requests yet' : 'No requests waiting'"
+        [message]="
+          showAll()
+            ? 'Requests appear here after volunteers ask for a shift.'
+            : 'New requests for this event appear here.'
+        "
+        [showClear]="false"
+        (retry)="reload$.next({ quiet: false })"
+      />
+    }
+    <app-pager
+      [page]="current.data.page"
+      [pageSize]="current.data.pageSize"
+      [total]="current.data.total"
+      (pageChange)="onPage($event)"
+    />
+
+    @if (decided().length) {
+      <section class="panel mt-4" aria-labelledby="decided-heading">
+        <h2 id="decided-heading">Decided just now</h2>
+        <ul class="list-unstyled mb-0 mt-3">
+          @for (row of decided(); track row.signupId) {
+            <li class="border-top py-2">
+              <app-badge [status]="row.status" />
+              <strong class="ms-2">{{ row.volunteerName }}</strong>
+              <small class="d-block">{{ row.shiftTitle }}</small>
+              @if (row.decisionReason) {
+                <small class="d-block">Reason: {{ row.decisionReason }}</small>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+}
+
+@if (rejecting(); as row) {
+  <app-confirm-dialog-shell (closeRequested)="rejecting.set(null)">
+    <h2 dialogHeading>Reject this request?</h2>
+    <div dialogBody>
+      <p>{{ row.volunteerName }} is notified and sees the reason you give.</p>
+      <label class="form-label" for="sq-reason">Reason (optional)</label>
+      <textarea #reason id="sq-reason" class="form-control" rows="3"></textarea>
+    </div>
+    <div dialogActions class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="rejecting.set(null)">
+        Go back
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" (click)="onReject(reason.value)">
+        Reject request
+      </button>
+    </div>
+  </app-confirm-dialog-shell>
+}

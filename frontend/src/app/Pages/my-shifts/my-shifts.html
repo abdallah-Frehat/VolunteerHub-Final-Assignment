@@ -1,0 +1,225 @@
+<header class="page-heading">
+  <div>
+    <h1>My shifts</h1>
+    <p>Every shift you requested, on the day it happens.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/events">Find events</a>
+</header>
+
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="3" layout="rows" label="Loading your shifts…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Your shifts could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="onRetry()"
+  />
+} @else if (!current.data.length) {
+  <app-empty-state
+    heading="No shift requests yet"
+    message="Request a shift, and it takes its place in this calendar."
+    [showRetry]="false"
+    [showClear]="false"
+  >
+    <a class="btn btn-primary" routerLink="/events">Find events</a>
+  </app-empty-state>
+} @else {
+  <section class="panel mb-4" aria-label="Filter by date">
+    <div class="row g-3 align-items-end">
+      <div class="col-sm-4 col-xl-3">
+        <label class="form-label" for="ms-view">Show</label>
+        <select id="ms-view" class="form-select" [value]="view()" (change)="onView($event)">
+          <option value="month">A month</option>
+          <option value="week">A week</option>
+          <option value="period">A period</option>
+        </select>
+      </div>
+      @if (view() === 'period') {
+        <div class="col-sm-4 col-xl-3">
+          <label class="form-label" for="ms-from">From</label>
+          <input
+            id="ms-from"
+            type="date"
+            class="form-control"
+            [value]="fromKey()"
+            [attr.aria-invalid]="invalidPeriod()"
+            aria-describedby="ms-error"
+            (change)="onDate('from', $event)"
+          />
+        </div>
+        <div class="col-sm-4 col-xl-3">
+          <label class="form-label" for="ms-to">To</label>
+          <input
+            id="ms-to"
+            type="date"
+            class="form-control"
+            [value]="toKey()"
+            [attr.aria-invalid]="invalidPeriod()"
+            aria-describedby="ms-error"
+            (change)="onDate('to', $event)"
+          />
+        </div>
+      } @else {
+        <div class="col-sm-4 col-xl-3">
+          <label class="form-label" for="ms-date">{{
+            view() === 'week' ? 'Any day in the week' : 'Any day in the month'
+          }}</label>
+          <input
+            id="ms-date"
+            type="date"
+            class="form-control"
+            [value]="dateKey()"
+            (change)="onDate('date', $event)"
+          />
+        </div>
+      }
+      @if (filtered()) {
+        <div class="col-12 col-xl-3">
+          <button type="button" class="text-link" (click)="onClear()">Clear filter</button>
+        </div>
+      }
+    </div>
+    <div id="ms-error" role="alert">
+      @if (invalidPeriod()) {
+        <small class="text-danger">The end date must not be before the start date.</small>
+      }
+    </div>
+  </section>
+
+  @if (!invalidPeriod()) {
+    <section class="panel" aria-labelledby="calendar-heading">
+      <header class="calendar-heading">
+        <h2 id="calendar-heading" aria-live="polite">
+          @if (view() === 'month') {
+            {{ date() | date: 'MMMM y' }}
+          } @else {
+            {{ range().first | date: 'MMM d' }} – {{ range().last | date: 'MMM d, y' }}
+          }
+          <small>{{ count() === 1 ? '1 shift' : count() + ' shifts' }}</small>
+        </h2>
+        @if (view() !== 'period') {
+          <div class="move">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="onToday()">Today</button>
+            <button type="button" class="icon-button" [attr.aria-label]="'Previous ' + view()" (click)="onMove(-1)">
+              ‹
+            </button>
+            <button type="button" class="icon-button" [attr.aria-label]="'Next ' + view()" (click)="onMove(1)">
+              ›
+            </button>
+          </div>
+        }
+      </header>
+
+      @if (!count()) {
+        <p class="mb-2">No shifts in {{ view() === 'period' ? 'this period' : 'this ' + view() }}.</p>
+      }
+
+      <div class="names" aria-hidden="true">
+        @for (day of days().slice(0, 7); track day.key) {
+          <span>{{ day.date | date: 'EEE' }}</span>
+        }
+      </div>
+      <ol class="days">
+        @for (day of days(); track day.key) {
+          <li [class.today]="day.today" [class.outside]="day.outside" [class.empty]="!day.items.length">
+            <h3>
+              <span class="weekday">{{ day.date | date: 'EEE' }}</span>
+              {{ day.date | date: (day.date.getDate() === 1 ? 'MMM d' : 'd') }}
+              @if (day.today) {
+                <span class="visually-hidden">, today</span>
+              }
+            </h3>
+            @for (item of day.items; track item.shiftSignupId) {
+              <button
+                type="button"
+                class="shift"
+                aria-haspopup="dialog"
+                [ngClass]="'is-' + item.status"
+                (click)="onOpen(item)"
+              >
+                <b>{{ item.shiftTitle }}</b>
+                <span>{{ item.shiftStartTime | date: 'shortTime' }} – {{ item.shiftEndTime | date: 'shortTime' }}</span>
+                <app-badge [status]="item.status" />
+              </button>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+}
+
+@if (opened(); as row) {
+  @let item = row.item;
+  @if (cancelTargetId() === null) {
+    <app-confirm-dialog-shell [label]="item.shiftTitle" (closeRequested)="onClose()">
+      <h2 dialogHeading>{{ item.shiftTitle }}</h2>
+      <div dialogBody class="details">
+        <app-badge [status]="item.status" />
+        <dl>
+          <dt>When</dt>
+          <dd>
+            {{ item.shiftStartTime | date: 'EEEE, MMMM d' }},
+            {{ item.shiftStartTime | date: 'shortTime' }} – {{ item.shiftEndTime | date: 'shortTime' }}
+          </dd>
+          <dt>Event</dt>
+          <dd><a class="text-link" [routerLink]="['/events', item.eventId]">{{ item.eventTitle }}</a></dd>
+          <dt>Where</dt>
+          <dd>{{ item.eventLocation }}, {{ item.eventCity }}</dd>
+          @if (row.cancellable) {
+            <dt>Places</dt>
+            <dd>{{ item.placesLeft }} of {{ item.capacity }} places left</dd>
+          }
+          <dt>Requested</dt>
+          <dd>{{ item.signedUpAt | date: 'medium' }}</dd>
+          @if (item.decisionReason) {
+            <dt>Reason</dt>
+            <dd>{{ item.decisionReason }}</dd>
+          }
+        </dl>
+        @if (cancelError()?.signupId === item.shiftSignupId) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">
+            <strong>{{ cancelError()?.message }}</strong>
+            <span class="d-block">Your request was not cancelled.</span>
+          </div>
+        }
+      </div>
+      <div dialogActions class="d-flex flex-wrap justify-content-end gap-2">
+        @if (row.cancellable) {
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            [disabled]="busyId() !== null"
+            (click)="cancelTargetId.set(item.shiftSignupId)"
+          >
+            {{ busyId() === item.shiftSignupId ? 'Cancelling…' : 'Cancel request' }}
+          </button>
+        }
+        @if (item.groupLink) {
+          <a class="btn btn-outline-primary btn-sm" [href]="item.groupLink" target="_blank" rel="noopener noreferrer">
+            Join group
+          </a>
+        }
+        @if (row.checkIn) {
+          <a class="btn btn-primary btn-sm" routerLink="/dashboard/check-in" [queryParams]="{ scan: 1 }">
+            Scan QR code
+          </a>
+        }
+        <button type="button" class="btn btn-sm" [class]="row.checkIn ? 'btn-outline-primary' : 'btn-primary'" (click)="onClose()">
+          Close
+        </button>
+      </div>
+    </app-confirm-dialog-shell>
+  } @else {
+    <app-confirm-dialog
+      heading="Cancel this request?"
+      message="You can cancel up to 24 hours before the shift starts. You cannot request the same shift again after cancelling."
+      confirmLabel="Cancel request"
+      cancelLabel="Keep it"
+      (confirmed)="onCancelConfirmed()"
+      (cancelled)="cancelTargetId.set(null)"
+    />
+  }
+}

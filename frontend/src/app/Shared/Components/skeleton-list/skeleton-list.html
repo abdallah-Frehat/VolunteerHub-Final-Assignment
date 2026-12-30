@@ -1,0 +1,16 @@
+<div role="status">
+  <span class="visually-hidden">{{ label() }}</span>
+  <div class="row g-4" aria-hidden="true">
+    @for (item of items(); track item) {
+      <div [class]="layout() === 'cards' ? 'col-md-6 col-lg-4' : 'col-12'">
+        <div class="panel">
+          @if (layout() === 'cards') {
+            <div class="bone bone-image"></div>
+          }
+          <div class="bone bone-title"></div>
+          <div class="bone"></div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<app-confirm-dialog-shell [label]="heading()" (closeRequested)="cancelled.emit()">
+  <h2 dialogHeading>{{ heading() }}</h2>
+  <p dialogBody>{{ message() }}</p>
+  <div dialogActions class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="cancelled.emit()">
+      {{ cancelLabel() }}
+    </button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="confirmed.emit()">
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</app-confirm-dialog-shell>

@@ -1,0 +1,199 @@
+<header class="page-heading">
+  <div>
+    <h1>{{ eventId() ? 'Edit event' : 'Create event' }}</h1>
+    <p>
+      {{
+        eventId()
+          ? 'Times are shown in your time zone.'
+          : 'A new event is saved as a draft that only you and Admins can see.'
+      }}
+    </p>
+  </div>
+</header>
+
+@let current = loading();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="3" layout="rows" label="Loading the form…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="The form could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next()"
+  />
+} @else if (locked()) {
+  <app-empty-state
+    heading="This event can no longer be edited"
+    [message]="'Its status is ' + loadedEvent()?.status + '.'"
+    [showRetry]="false"
+    [showClear]="false"
+  />
+} @else {
+  @if (formError()) {
+    <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+  }
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="ev-title">Title</label>
+        <input id="ev-title" class="form-control" formControlName="title" />
+        @if (submitted() && form.controls.title.invalid) {
+          <small class="text-danger">Title is required (max 150 characters).</small>
+        }
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="ev-city">City</label>
+        <input id="ev-city" class="form-control" formControlName="city" />
+        @if (submitted() && form.controls.city.invalid) {
+          <small class="text-danger">City is required (max 100 characters).</small>
+        }
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="ev-desc">Description</label>
+        <textarea
+          id="ev-desc"
+          class="form-control"
+          rows="3"
+          formControlName="description"
+        ></textarea>
+        @if (submitted() && form.controls.description.invalid) {
+          <small class="text-danger">Description is required (max 2000 characters).</small>
+        }
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="ev-location">Location</label>
+        <input id="ev-location" class="form-control" formControlName="location" />
+        @if (submitted() && form.controls.location.invalid) {
+          <small class="text-danger">Location is required (max 250 characters).</small>
+        }
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ev-start">Start</label>
+        <input
+          id="ev-start"
+          type="datetime-local"
+          class="form-control"
+          formControlName="startDate"
+        />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="ev-end">End</label>
+        <input id="ev-end" type="datetime-local" class="form-control" formControlName="endDate" />
+        @if (submitted() && form.hasError('invalidDate')) {
+          <small class="text-danger">Enter a valid start and end date.</small>
+        } @else if (submitted() && form.hasError('dateOrder')) {
+          <small class="text-danger">End must be after start.</small>
+        }
+      </div>
+      <div class="col-12" role="group" aria-labelledby="ev-cover-label">
+        <span class="form-label d-block" id="ev-cover-label">Cover image (optional)</span>
+        <div class="cover">
+          <div class="preview">
+            @if (coverPreview() && !coverMissing()) {
+              <img
+                [src]="coverPreview()"
+                alt="Preview of the cover image"
+                (error)="coverMissing.set(true)"
+              />
+            } @else {
+              <span>{{ coverMissing() ? 'This image could not be loaded.' : 'No image yet' }}</span>
+            }
+          </div>
+          <div>
+            <input
+              id="ev-cover-file"
+              type="file"
+              class="visually-hidden"
+              [accept]="imageAccept"
+              aria-describedby="ev-cover-error"
+              (change)="onCoverFile($event)"
+            />
+            <label class="btn btn-outline-primary" for="ev-cover-file">Upload an image</label>
+            @if (coverPreview()) {
+              <button type="button" class="text-link ms-3" (click)="onRemoveCover()">
+                Remove image
+              </button>
+            }
+            <p class="small mt-2 mb-3 text-break">
+              {{ coverFile()?.name ?? 'JPG, PNG, GIF or WebP, up to 2 MB.' }}
+            </p>
+            <label class="form-label" for="ev-cover">Or use an image URL</label>
+            <input
+              id="ev-cover"
+              class="form-control"
+              formControlName="coverImageUrl"
+              placeholder="https://"
+              (input)="onCoverAddress()"
+            />
+            <div id="ev-cover-error" role="alert">
+              @if (coverError()) {
+                <small class="text-danger">{{ coverError() }}</small>
+              } @else if (submitted() && form.controls.coverImageUrl.invalid) {
+                <small class="text-danger">Cover image URL must be at most 500 characters.</small>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="ev-group">Group link (optional)</label>
+        <input
+          id="ev-group"
+          type="url"
+          class="form-control"
+          formControlName="groupLink"
+          placeholder="https://"
+          aria-describedby="ev-group-help"
+        />
+        <small id="ev-group-help" class="d-block mt-1">
+          The invitation to the event's WhatsApp, Telegram or other group. Only approved volunteers see it.
+        </small>
+        @if (submitted() && form.controls.groupLink.invalid) {
+          <small class="d-block text-danger">
+            Enter the full link, starting with https:// (max 500 characters).
+          </small>
+        }
+      </div>
+      <div class="col-12">
+        <span class="form-label d-block" id="ev-skills">Required skills</span>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-labelledby="ev-skills">
+          @for (skill of skills(); track skill.id) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [ngClass]="
+                form.controls.requiredSkillIds.value.includes(skill.id)
+                  ? 'btn-primary'
+                  : 'btn-outline-primary'
+              "
+              [attr.aria-pressed]="form.controls.requiredSkillIds.value.includes(skill.id)"
+              (click)="toggleSkill(skill.id)"
+            >
+              {{ skill.name }}
+            </button>
+          } @empty {
+            <span class="small text-secondary"
+              >No skills exist yet. An Admin can add them under Manage skills.</span
+            >
+          }
+        </div>
+        @if (submitted() && form.controls.requiredSkillIds.invalid) {
+          <small class="d-block text-danger">Select at least one required skill.</small>
+        }
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ busy() ? 'Saving…' : eventId() ? 'Save changes' : 'Save draft' }}
+      </button>
+      <a
+        class="btn btn-outline-primary"
+        [routerLink]="
+          eventId() ? ['/dashboard/coordinator/events', eventId()] : '/dashboard/coordinator/events'
+        "
+        >Cancel</a
+      >
+    </div>
+  </form>
+}

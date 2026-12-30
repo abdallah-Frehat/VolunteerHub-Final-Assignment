@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.hero-image {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: 26rem;
+  margin-inline: auto;
+  object-fit: cover;
+  border-radius: 48% 48% 1.5rem 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.how-section {
+  padding: 5rem 0;
+  background: #e9efeb;
+}
+
+.how-section h3 {
+  font-size: 1.15rem;
+}
+
+.process-number {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 1rem;
+  color: var(--teal);
+  background: #fffefa;
+  border: 1px solid #c8d5ce;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+@media (max-width: 767px) {
+  .hero-image {
+    height: 18rem;
+  }
+}

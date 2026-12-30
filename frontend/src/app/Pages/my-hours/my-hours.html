@@ -1,0 +1,77 @@
+<header class="page-heading">
+  <div>
+    <h1>My hours</h1>
+    <p>Shifts you attended and the hours credited to you.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/events">Find events</a>
+</header>
+
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="2" layout="rows" label="Loading your hours…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Your hours could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="onRetry()"
+  />
+} @else {
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6">
+      <div class="panel">
+        <p class="small mb-1">Credited hours</p>
+        <strong class="fs-2" data-testid="total-hours">{{ current.data.totalCreditedHours | number: '1.0-2' }}</strong>
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <div class="panel">
+        <p class="small mb-1">Shifts attended</p>
+        <strong class="fs-2" data-testid="attended-count">{{ current.data.attendedShiftsCount }}</strong>
+      </div>
+    </div>
+  </div>
+
+  @if (current.data.attendedShifts.length) {
+    <div class="panel table-responsive">
+      <table class="table align-middle">
+        <caption class="visually-hidden">Attended shifts</caption>
+        <thead>
+          <tr>
+            <th scope="col">Event and shift</th>
+            <th scope="col">Shift time</th>
+            <th scope="col">Checked in</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of current.data.attendedShifts; track item.shiftSignupId) {
+            <tr>
+              <td>
+                <a class="text-link" [routerLink]="['/events', item.eventId]">{{ item.eventTitle }}</a>
+                <small class="d-block">{{ item.shiftTitle }}</small>
+              </td>
+              <td>
+                {{ item.shiftStartTime | date: 'mediumDate' }}
+                <small class="d-block">
+                  {{ item.shiftStartTime | date: 'shortTime' }} – {{ item.shiftEndTime | date: 'shortTime' }}
+                </small>
+              </td>
+              <td>{{ item.checkInTime ? (item.checkInTime | date: 'short') : '—' }}</td>
+              <td><app-badge [status]="item.status" /></td>
+              <td class="text-end">{{ item.hoursCredited | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state
+      heading="No attended shifts yet"
+      message="Hours appear here after you check in to a shift."
+      [showRetry]="false"
+      [showClear]="false"
+    />
+  }
+}

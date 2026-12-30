@@ -1,0 +1,92 @@
+<button
+  #bell
+  type="button"
+  class="icon-button"
+  aria-haspopup="dialog"
+  aria-controls="notification-list"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="unread.count() ? 'Notifications, ' + unread.count() + ' unread' : 'Notifications'"
+  (click)="toggle()"
+>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+  </svg>
+  @if (unread.count(); as count) {
+    <span class="unread-count" aria-hidden="true">{{ count > 99 ? '99+' : count }}</span>
+  }
+</button>
+
+@if (open()) {
+  <section id="notification-list" class="list" role="dialog" aria-labelledby="notification-heading">
+    <header>
+      <h2 id="notification-heading">Notifications</h2>
+      <button type="button" class="icon-button" aria-label="Close notifications" (click)="close()">
+        ×
+      </button>
+    </header>
+
+    @if (error()) {
+      <div class="alert alert-danger mx-3" role="alert">{{ error() }}</div>
+    }
+
+    @let current = state();
+    @if (current.status === 'loading') {
+      <p class="message" role="status">Loading notifications…</p>
+    } @else if (current.status === 'error') {
+      <div class="message" role="alert">
+        <p>Notifications could not be loaded. {{ current.info.message }}</p>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="reload$.next({ quiet: false })">
+          Try again
+        </button>
+      </div>
+    } @else if (current.data.items.length) {
+      <ul>
+        @for (item of current.data.items; track item.id) {
+          <li [class.unread]="!item.isRead">
+            <strong>{{ item.title }}</strong>
+            @if (!item.isRead) {
+              <span class="visually-hidden">New.</span>
+            }
+            <p>{{ item.message }}</p>
+            <small>{{ item.createdAt | date: 'medium' }}</small>
+            <div class="actions">
+              @if (internalLink(item.link); as link) {
+                <a class="text-link" [routerLink]="link" (click)="onOpen(item)">See the event</a>
+              }
+              @if (!item.isRead) {
+                <button type="button" class="text-link" [disabled]="busy()" (click)="onRead(item)">
+                  Mark as read
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <app-pager
+        [page]="current.data.page"
+        [pageSize]="current.data.pageSize"
+        [total]="current.data.total"
+        (pageChange)="onPage($event)"
+      />
+      @if (unread.count()) {
+        <footer>
+          <button type="button" class="btn btn-outline-primary btn-sm w-100" [disabled]="busy()" (click)="onReadAll()">
+            Mark all as read
+          </button>
+        </footer>
+      }
+    } @else {
+      <p class="message">No notifications yet. Answers to your requests appear here.</p>
+    }
+  </section>
+}

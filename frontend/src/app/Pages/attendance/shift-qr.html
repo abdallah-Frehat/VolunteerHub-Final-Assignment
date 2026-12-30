@@ -1,0 +1,14 @@
+@if (visible()) {
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">{{ error() }}</div>
+    <button type="button" class="btn btn-primary btn-sm" (click)="show()">Try again</button>
+  } @else if (image()) {
+    <img class="qr" [src]="image()" alt="QR code for volunteers to check in to this shift" />
+    <p class="small mt-2">The code changes every 30 seconds and updates here by itself.</p>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="hide()">Hide code</button>
+  } @else {
+    <p role="status">Loading the code…</p>
+  }
+} @else {
+  <button type="button" class="btn btn-primary" (click)="show()">Show QR code</button>
+}

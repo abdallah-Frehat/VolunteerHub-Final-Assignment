@@ -1,0 +1,20 @@
+{
+  "/api": {
+    "target": "https://localhost:7169",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "debug"
+  },
+  "/hangfire": {
+    "target": "https://localhost:7169",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "debug"
+  },
+  "/images/*-*-*-*-*.*": {
+    "target": "https://localhost:7169",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "debug"
+  }
+}

@@ -1,0 +1,12 @@
+<div class="toast-box" [ngClass]="'toast-' + type()" role="alert">
+  <div class="toast-text">
+    @if (title()) {
+      <strong>{{ title() }}</strong>
+    }
+    <p>{{ message() }}</p>
+  </div>
+  @if (dismissible()) {
+    <button type="button" class="toast-close" aria-label="Dismiss notification"
+            (click)="dismissed.emit()">&times;</button>
+  }
+</div>

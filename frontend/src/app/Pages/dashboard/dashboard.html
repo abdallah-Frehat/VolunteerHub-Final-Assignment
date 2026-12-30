@@ -1,0 +1,153 @@
+<header class="page-heading">
+  <div>
+    <h1>Overview</h1>
+    @if (isStaff) {
+      <p>
+        {{
+          session.isAdmin()
+            ? 'Activity across all events.'
+            : 'Activity across the events you coordinate.'
+        }}
+      </p>
+    } @else {
+      <p>Your next shift and what you have done so far.</p>
+    }
+  </div>
+  @if (isStaff) {
+    <a class="btn btn-primary" routerLink="/dashboard/coordinator/events/new">Create event</a>
+  } @else {
+    <a class="btn btn-primary" routerLink="/events">Find events</a>
+  }
+</header>
+
+@if (isStaff) {
+  @let kpiState = kpis();
+  @if (kpiState.status === 'loading') {
+    <app-skeleton-list [count]="1" layout="rows" label="Loading key figures…" />
+  } @else if (kpiState.status === 'error') {
+    <app-empty-state
+      heading="Key figures could not be loaded"
+      [message]="kpiState.info.message"
+      [showClear]="false"
+      (retry)="retryKpis$.next()"
+    />
+  } @else {
+    @let data = kpiState.data;
+    <dl class="kpis">
+      <div class="panel">
+        <dt>Active volunteers</dt>
+        <dd data-testid="kpi-volunteers">{{ data.activeVolunteers | number }}</dd>
+        <dd class="period">Checked in during the last 90 days</dd>
+      </div>
+      <div class="panel">
+        <dt>Upcoming events</dt>
+        <dd data-testid="kpi-events">{{ data.upcomingEvents | number }}</dd>
+        <dd class="period">Published, in the next 30 days</dd>
+      </div>
+      <div class="panel">
+        <dt>Hours this month</dt>
+        <dd data-testid="kpi-hours">{{ data.hoursThisMonth | number: '1.0-2' }}</dd>
+        <dd class="period">Credited hours</dd>
+      </div>
+      <div class="panel">
+        <dt>Attendance rate</dt>
+        <dd data-testid="kpi-rate">{{ data.attendanceRate | number: '1.0-2' }}%</dd>
+        <dd class="period">Shifts ended in the last 30 days</dd>
+      </div>
+    </dl>
+  }
+
+  <div class="row g-4 mt-0">
+    <section class="col-xl-5" aria-labelledby="hours-heading">
+      <div class="panel h-100">
+        <h2 id="hours-heading">Volunteer hours per month</h2>
+        @let hoursState = hours();
+        @if (hoursState.status === 'loading') {
+          <app-skeleton-list
+            class="d-block mt-3"
+            [count]="3"
+            layout="rows"
+            label="Loading hours…"
+          />
+        } @else if (hoursState.status === 'error') {
+          <app-empty-state
+            heading="Hours could not be loaded"
+            [message]="hoursState.info.message"
+            [showClear]="false"
+            (retry)="retryHours$.next()"
+          />
+        } @else {
+          <app-hours-chart [points]="hoursState.data" />
+        }
+      </div>
+    </section>
+
+    <section class="col-xl-7" aria-labelledby="attendance-heading">
+      <div class="panel h-100">
+        <h2 id="attendance-heading">Attendance by event</h2>
+        <p class="small mb-3">Up to ten events with the most sign-ups.</p>
+        @let attendanceState = attendance();
+        @if (attendanceState.status === 'loading') {
+          <app-skeleton-list [count]="3" layout="rows" label="Loading attendance…" />
+        } @else if (attendanceState.status === 'error') {
+          <app-empty-state
+            heading="Attendance could not be loaded"
+            [message]="attendanceState.info.message"
+            [showClear]="false"
+            (retry)="retryAttendance$.next()"
+          />
+        } @else if (events().length) {
+          <div class="legend" aria-hidden="true">
+            <span><i class="attended"></i>Attended</span>
+            <span><i class="no-show"></i>No show</span>
+            <span><i class="rest"></i>Other sign-ups</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle attendance">
+              <caption class="visually-hidden">
+                Sign-ups, attended and no-show per event
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Event</th>
+                  <th scope="col" class="text-end">Sign-ups</th>
+                  <th scope="col" class="text-end">Attended</th>
+                  <th scope="col" class="text-end">No show</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of events(); track row.eventId) {
+                  <tr>
+                    <th scope="row">
+                      <a [routerLink]="['/dashboard/coordinator/events', row.eventId]">{{
+                        row.title
+                      }}</a>
+                      <span class="bar" aria-hidden="true">
+                        @if (row.attended) {
+                          <span class="attended" [style.width.%]="row.attendedShare"></span>
+                        }
+                        @if (row.noShow) {
+                          <span class="no-show" [style.width.%]="row.noShowShare"></span>
+                        }
+                        @if (row.restShare) {
+                          <span class="rest" [style.width.%]="row.restShare"></span>
+                        }
+                      </span>
+                    </th>
+                    <td class="text-end">{{ row.totalSignups }}</td>
+                    <td class="text-end">{{ row.attended }}</td>
+                    <td class="text-end">{{ row.noShow }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="mb-0">No one has signed up for an event yet.</p>
+        }
+      </div>
+    </section>
+  </div>
+} @else {
+  <app-volunteer-overview />
+}

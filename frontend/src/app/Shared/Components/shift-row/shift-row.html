@@ -1,0 +1,9 @@
+<div class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom">
+  <div>
+    <strong>{{ shift().title }}</strong>
+    <small class="d-block text-secondary">
+      {{ shift().start | date: 'mediumDate' }} · {{ shift().durationHours | statusLabel: 'duration' }}
+    </small>
+  </div>
+  <button type="button" class="text-link" (click)="requested.emit(shift().id)">Inspect</button>
+</div>

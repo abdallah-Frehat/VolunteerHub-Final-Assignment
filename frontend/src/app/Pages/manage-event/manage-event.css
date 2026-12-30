@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.cover {
+  height: 14rem;
+  border-radius: 0.8rem;
+}

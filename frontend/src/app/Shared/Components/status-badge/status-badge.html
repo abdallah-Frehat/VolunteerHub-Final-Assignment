@@ -1,0 +1,7 @@
+<span
+  class="status"
+  [ngClass]="'status-' + status()"
+  [ngStyle]="{ 'border-bottom': '2px solid ' + accent[status()] }"
+>
+  {{ status() | statusLabel }}
+</span>

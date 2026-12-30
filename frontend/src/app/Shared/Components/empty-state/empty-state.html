@@ -1,0 +1,18 @@
+<div class="empty-panel panel">
+  <h2>{{ heading() }}</h2>
+  @if (message()) {
+    <p>{{ message() }}</p>
+  }
+  @if (note()) {
+    <p class="small">{{ note() }}</p>
+  }
+  <div class="d-flex justify-content-center gap-3 mt-3">
+    @if (showRetry()) {
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry.emit()">Try again</button>
+    }
+    @if (showClear()) {
+      <button type="button" class="text-link" (click)="clearFilters.emit()">Clear filters</button>
+    }
+    <ng-content />
+  </div>
+</div>

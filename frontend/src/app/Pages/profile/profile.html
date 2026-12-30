@@ -1,0 +1,157 @@
+<header class="page-heading">
+  <div>
+    <h1 #heading tabindex="-1">{{ editing() ? 'Edit profile' : 'My profile' }}</h1>
+    <p>{{ session.displayName() }} · {{ session.role() }}</p>
+  </div>
+  @if (profile() && !editing()) {
+    <button type="button" class="btn btn-primary" (click)="onEdit()">Edit profile</button>
+  }
+</header>
+
+@let current = loading();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="3" layout="rows" label="Loading your profile…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Your profile could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next()"
+  />
+} @else if (profile(); as data) {
+  <div class="row g-4">
+    <section class="col-lg-4" aria-labelledby="photo-heading">
+      <div class="panel">
+        <h2 id="photo-heading">Photo</h2>
+        <div class="photo my-3">
+          @if (preview()) {
+            <img [src]="preview()" alt="Your chosen photo" />
+          } @else if (profile()?.photoUrl && !photoMissing()) {
+            <img
+              [src]="profile()?.photoUrl"
+              alt="Your profile photo"
+              (error)="photoMissing.set(true)"
+            />
+          } @else {
+            <span aria-hidden="true">{{ session.displayName().charAt(0).toUpperCase() }}</span>
+          }
+        </div>
+        @if (photoMissing() && !preview()) {
+          <p class="small">Your photo could not be loaded. You can add it again under Edit profile.</p>
+        }
+        @if (editing()) {
+          <label class="form-label" for="pr-photo">Choose an image (up to 2 MB)</label>
+          <input
+            id="pr-photo"
+            type="file"
+            class="form-control"
+            [accept]="imageAccept"
+            aria-describedby="pr-photo-error"
+            (change)="onPhoto($event)"
+          />
+          @if (photo(); as file) {
+            <p class="small mt-2 mb-0 text-break">{{ file.name }}</p>
+          }
+          <div id="pr-photo-error" role="alert">
+            @if (photoError()) {
+              <small class="text-danger">{{ photoError() }}</small>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="col-lg-8">
+      @if (editing()) {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (formError()) {
+            <div class="alert alert-danger" role="alert">{{ formError() }}</div>
+          }
+          <section class="panel" aria-label="Details">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="pr-city">City</label>
+                <input id="pr-city" class="form-control" formControlName="city" />
+                @if (submitted() && form.controls.city.invalid) {
+                  <small class="text-danger">City must be at most 100 characters.</small>
+                }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="pr-dob">Date of birth</label>
+                <input id="pr-dob" type="date" class="form-control" formControlName="dateOfBirth" />
+                @if (submitted() && form.controls.dateOfBirth.hasError('futureDate')) {
+                  <small class="text-danger">Date of birth must be in the past.</small>
+                } @else if (submitted() && form.controls.dateOfBirth.hasError('invalidDate')) {
+                  <small class="text-danger">Enter a valid date of birth.</small>
+                }
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="pr-bio">Bio</label>
+                <textarea id="pr-bio" class="form-control" rows="3" formControlName="bio"></textarea>
+                @if (submitted() && form.controls.bio.invalid) {
+                  <small class="text-danger">Bio must be at most 500 characters.</small>
+                }
+              </div>
+            </div>
+          </section>
+
+          @if (session.isVolunteer()) {
+            <section class="panel mt-4" aria-labelledby="skills-heading">
+              <h2 id="skills-heading">My skills</h2>
+              <div class="d-flex flex-wrap gap-2 mt-3" role="group" aria-labelledby="skills-heading">
+                @for (skill of skills(); track skill.id) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [ngClass]="
+                      selectedSkills().includes(skill.id) ? 'btn-primary' : 'btn-outline-primary'
+                    "
+                    [attr.aria-pressed]="selectedSkills().includes(skill.id)"
+                    (click)="toggleSkill(skill.id)"
+                  >
+                    {{ skill.name }}
+                  </button>
+                } @empty {
+                  <span class="small">No skills are available yet.</span>
+                }
+              </div>
+            </section>
+          }
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" [disabled]="busy() || !changed()">
+              {{ busy() ? 'Saving…' : 'Save changes' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              [disabled]="busy()"
+              (click)="onCancel()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      } @else {
+        <section class="panel" aria-label="Your details">
+          <dl>
+            <dt>City</dt>
+            <dd>{{ data.city || 'Not added yet' }}</dd>
+            <dt>Date of birth</dt>
+            <dd>
+              {{ data.dateOfBirth ? (data.dateOfBirth.slice(0, 10) | date: 'longDate') : 'Not added yet' }}
+            </dd>
+            <dt>Bio</dt>
+            <dd class="bio">{{ data.bio || 'Not added yet' }}</dd>
+            @if (session.isVolunteer()) {
+              <dt>Skills</dt>
+              <dd>{{ skillNames() || 'Not added yet' }}</dd>
+              <dt>Total credited hours</dt>
+              <dd data-testid="profile-hours">{{ data.totalHours | number: '1.0-2' }}</dd>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+  </div>
+}

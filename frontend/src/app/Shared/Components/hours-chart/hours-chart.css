@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.columns {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.columns li {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+/* The top space keeps the value of the tallest column inside the plot. */
+.plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 13rem;
+  padding-top: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.column {
+  flex: none;
+  width: min(1.5rem, 70%);
+  border-radius: 4px 4px 0 0;
+  background: #2a6f9e;
+}
+
+.value {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.month {
+  display: block;
+  padding-top: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.month small {
+  display: block;
+  font-size: 0.68rem;
+}

@@ -1,0 +1,37 @@
+.vh-breadcrumbs {
+  margin-bottom: 1.25rem;
+  color: var(--ink-soft, #65737c);
+  font-size: 0.78rem;
+}
+
+.vh-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vh-breadcrumbs li + li::before {
+  content: '/';
+  margin-right: 0.45rem;
+  color: var(--line, #dfded7);
+}
+
+.vh-breadcrumbs a {
+  color: var(--ink-soft, #65737c);
+  text-decoration: none;
+}
+
+.vh-breadcrumbs a:hover,
+.vh-breadcrumbs a:focus-visible {
+  color: var(--teal, #c44e44);
+  text-decoration: underline;
+}
+
+.vh-breadcrumbs [aria-current='page'] {
+  color: var(--ink, #304b65);
+  font-weight: 600;
+}

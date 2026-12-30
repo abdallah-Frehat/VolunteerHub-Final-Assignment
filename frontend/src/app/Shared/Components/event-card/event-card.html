@@ -1,0 +1,21 @@
+<article class="event-card">
+  <app-cover-image class="event-photo" [src]="event().coverImageUrl" />
+  <div class="event-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <span class="event-date">{{ event().startDate | date: 'mediumDate' }}</span>
+      @if (event().status !== 'Published') {
+        <app-badge [status]="event().status" />
+      }
+    </div>
+    <h3><a class="stretched-link" [routerLink]="['/events', event().id]">{{ event().title }}</a></h3>
+    <p class="small mb-2">{{ event().location }}, {{ event().city }}</p>
+    @if (event().coordinatorName; as name) {
+      <p class="small mb-2">Coordinator: {{ name }}</p>
+    }
+    <div class="d-flex flex-wrap gap-1">
+      @for (skill of event().requiredSkills; track skill.id) {
+        <span class="soft-tag">{{ skill.name }}</span>
+      }
+    </div>
+  </div>
+</article>

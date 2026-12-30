@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="VolunteerHub.API/VolunteerHub.API.csproj" />
+  <Project Path="VolunteerHub.Core/VolunteerHub.Core.csproj" />
+  <Project Path="VolunteerHub.Infra/VolunteerHub.Infra.csproj" />
+  <Project Path="VolunteerHub.Tests/VolunteerHub.Tests.csproj" />
+</Solution>

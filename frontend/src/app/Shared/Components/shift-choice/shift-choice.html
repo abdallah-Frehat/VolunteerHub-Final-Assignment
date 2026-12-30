@@ -1,0 +1,65 @@
+<div class="shift-choice">
+  <div>
+    <strong>{{ shift().title }}</strong>
+    <small>{{ shift().startTime | date: 'medium' }} – {{ shift().endTime | date: 'shortTime' }}</small>
+    <small>
+      {{ shift().placesLeft }} of {{ shift().capacity }} places left ·
+      {{ shift().approvedSignups }} approved
+    </small>
+  </div>
+
+  @if (signup(); as current) {
+    <div class="shift-action">
+      <app-badge [status]="current.status" />
+      @if (cancellable()) {
+        <button type="button" class="text-link small" [disabled]="busy() || locked()" (click)="cancelRequested.emit()">
+          {{ busy() ? 'Cancelling…' : 'Cancel request' }}
+        </button>
+      }
+    </div>
+  } @else if (unavailableReason()) {
+    <span class="shift-reason">{{ unavailableReason() }}</span>
+  } @else if (role() === 'Volunteer' && signupsStatus() === 'loading') {
+    <span class="shift-reason" role="status">Checking your requests…</span>
+  } @else if (role() === 'Volunteer' && signupsStatus() === 'error') {
+    <span class="shift-reason">
+      Your earlier requests could not be checked.
+      <button type="button" class="text-link" (click)="recheck.emit()">Check again</button>
+    </span>
+  } @else if (role() === 'Volunteer') {
+    <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="busy() || locked()" (click)="requested.emit()">
+      {{ busy() ? 'Sending…' : 'Request shift' }}
+    </button>
+  } @else if (role() === null) {
+    <a class="btn btn-outline-primary btn-sm" routerLink="/auth/login" [queryParams]="{ returnUrl: returnUrl() }">
+      Sign in to request
+    </a>
+  } @else {
+    <span class="shift-reason">Only Volunteer accounts can request shifts.</span>
+  }
+</div>
+
+@if (signup(); as current) {
+  <p class="small mb-2" role="status">
+    Request #{{ current.id }} sent {{ current.signedUpAt | date: 'medium' }}.
+    @if (current.status === 'Pending') {
+      A coordinator will review it.
+    } @else if (current.status === 'Cancelled') {
+      A cancelled request cannot be sent again for the same shift.
+    } @else if (current.status === 'Rejected') {
+      A declined request cannot be sent again for the same shift.
+    }
+    @if (current.decisionReason) {
+      Reason: {{ current.decisionReason }}
+    }
+  </p>
+}
+@if (error()) {
+  <div class="alert alert-danger small" role="alert">
+    <strong>{{ error() }}</strong>
+    @if (hint()) {
+      <span class="d-block">{{ hint() }}</span>
+    }
+    <button type="button" class="text-link" (click)="refresh.emit()">Refresh places</button>
+  </div>
+}

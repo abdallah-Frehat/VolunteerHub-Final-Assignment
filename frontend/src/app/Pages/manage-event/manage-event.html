@@ -1,0 +1,175 @@
+<a class="text-link mb-3" routerLink="/dashboard/coordinator/events">← All managed events</a>
+
+@let current = state();
+@if (current === null) {
+  <app-empty-state
+    heading="This event address is not valid"
+    message="Open the event from the list of managed events."
+    [showRetry]="false"
+    [showClear]="false"
+  />
+} @else if (current.status === 'loading') {
+  <app-skeleton-list [count]="3" layout="rows" label="Loading event…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="This event could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next()"
+  />
+} @else {
+  @let data = current.data;
+  <header class="page-heading">
+    <div>
+      <app-badge [status]="data.status" />
+      <h1>{{ data.title }}</h1>
+      <p>
+        {{ data.startDate | date: 'medium' }} – {{ data.endDate | date: 'medium' }} ·
+        {{ data.location }},
+        {{ data.city }}
+      </p>
+    </div>
+    <a class="btn btn-outline-primary" [routerLink]="['/events', data.id]">View public page</a>
+  </header>
+
+  @if (!canManage()) {
+    <app-empty-state
+      heading="Another coordinator manages this event"
+      message="Only its coordinator or an Admin can change it."
+      [showRetry]="false"
+      [showClear]="false"
+    />
+  } @else {
+    <section class="panel mb-4" aria-labelledby="cover-heading">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <app-cover-image
+            class="cover"
+            [src]="data.coverImageUrl"
+            [alt]="'Cover image of ' + data.title"
+          />
+        </div>
+        <div class="col-md-7">
+          <h2 id="cover-heading">Cover image</h2>
+          <p class="mt-2">
+            {{
+              data.coverImageUrl
+                ? 'This is how the picture looks to volunteers.'
+                : 'You have not added a picture, so volunteers see this one.'
+            }}
+            @if (editable()) {
+              You can change it under Edit.
+            }
+          </p>
+          <p class="text-break">
+            <strong>Group link:</strong>&ngsp;
+            @if (data.groupLink) {
+              <a class="text-link" [href]="data.groupLink" target="_blank" rel="noopener noreferrer">{{
+                data.groupLink
+              }}</a>
+            } @else {
+              not added
+            }
+          </p>
+          <app-event-actions [event]="data" (changed)="onChanged($event)" (deleted)="onDeleted()" />
+          @if (data.status === 'Published' || data.status === 'Completed') {
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              @if (data.status === 'Published') {
+                <a
+                  class="btn btn-outline-primary btn-sm"
+                  routerLink="/dashboard/coordinator/signups"
+                  [queryParams]="{ eventId: data.id }"
+                  >Review requests</a
+                >
+                <a
+                  class="btn btn-outline-primary btn-sm"
+                  routerLink="/dashboard/coordinator/qr-code"
+                  [queryParams]="{ eventId: data.id }"
+                  >Take QR code</a
+                >
+              }
+              <a
+                class="btn btn-outline-primary btn-sm"
+                routerLink="/dashboard/coordinator/attendance"
+                [queryParams]="{ eventId: data.id }"
+                >Attendance report</a
+              >
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="shifts-heading">
+      <div class="panel-heading">
+        <h2 id="shifts-heading">Shifts</h2>
+        @if (editable()) {
+          <a
+            class="btn btn-primary btn-sm"
+            [routerLink]="['/dashboard/coordinator/events', data.id, 'shifts', 'new']"
+            >Add shift</a
+          >
+        }
+      </div>
+      @if (data.shifts.length) {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <caption class="visually-hidden">
+              Shifts of this event
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Shift</th>
+                <th scope="col">Time</th>
+                <th scope="col">Places left</th>
+                @if (editable()) {
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (shift of data.shifts; track shift.id) {
+                <tr>
+                  <td>{{ shift.title }}</td>
+                  <td>
+                    {{ shift.startTime | date: 'mediumDate' }}
+                    <small class="d-block">
+                      {{ shift.startTime | date: 'shortTime' }} –
+                      {{ shift.endTime | date: 'shortTime' }}
+                    </small>
+                  </td>
+                  <td>
+                    {{ shift.placesLeft }} of {{ shift.capacity }}
+                    <small class="d-block"
+                      >{{ shift.approvedSignups }} approved, not checked in</small
+                    >
+                  </td>
+                  @if (editable()) {
+                    <td class="text-end">
+                      <a
+                        class="text-link"
+                        [routerLink]="[
+                          '/dashboard/coordinator/events',
+                          data.id,
+                          'shifts',
+                          shift.id,
+                          'edit',
+                        ]"
+                        [attr.aria-label]="'Edit shift ' + shift.title"
+                        >Edit</a
+                      >
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="mb-0">
+          No shifts yet. An event needs at least one shift before it can be published.
+        </p>
+      }
+    </section>
+  }
+}

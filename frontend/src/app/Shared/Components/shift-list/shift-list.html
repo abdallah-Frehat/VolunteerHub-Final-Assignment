@@ -1,0 +1,33 @@
+@let rows = shifts();
+@if (rows.length) {
+  <ul class="list-unstyled mb-0">
+    @for (shift of rows; track shift.id) {
+      <li class="shift-choice">
+        <div>
+          <strong>{{ shift.title }}</strong>
+          <small>{{ shift.start | date: 'shortDate' }} · {{ shift.durationHours | statusLabel: 'duration' }}</small>
+        </div>
+        @switch (shift.status) {
+          @case ('Draft') {
+            <span class="status status-Draft">Not published</span>
+          }
+          @case ('Published') {
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                    (click)="selectShift.emit(shift.id)">Example action</button>
+          }
+          @case ('Pending') {
+            <span class="status status-Pending">Awaiting review</span>
+          }
+          @case ('Approved') {
+            <span class="status status-Approved">Approved</span>
+          }
+          @default {
+            <span class="status status-Cancelled">Unavailable</span>
+          }
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="small text-secondary mb-0">No example shifts to show.</p>
+}

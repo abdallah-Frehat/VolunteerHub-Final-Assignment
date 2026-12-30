@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+/* The Sign out button looks like the Sign in link it replaces. */
+button.quiet-link {
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+button.quiet-link:hover {
+  color: var(--teal);
+}

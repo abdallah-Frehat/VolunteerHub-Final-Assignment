@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.not-found-code {
+  color: var(--orange);
+  font-size: 5rem;
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}

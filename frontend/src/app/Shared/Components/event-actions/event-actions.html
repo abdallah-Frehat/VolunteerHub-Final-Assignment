@@ -1,0 +1,49 @@
+<div class="d-flex flex-wrap gap-3">
+  @if (editable()) {
+    <a class="text-link" [routerLink]="['/dashboard/coordinator/events', event().id, 'edit']"
+      >Edit</a
+    >
+  }
+  @if (event().status === 'Draft') {
+    <button
+      type="button"
+      class="text-link"
+      [disabled]="busy() !== null"
+      (click)="asking.set('publish')"
+    >
+      {{ busy() === 'publish' ? 'Publishing…' : 'Publish' }}
+    </button>
+  }
+  @if (editable()) {
+    <button
+      type="button"
+      class="text-link"
+      [disabled]="busy() !== null"
+      (click)="asking.set('cancel')"
+    >
+      {{ busy() === 'cancel' ? 'Cancelling…' : 'Cancel event' }}
+    </button>
+  }
+  <button
+    type="button"
+    class="text-link"
+    [disabled]="busy() !== null"
+    (click)="asking.set('delete')"
+  >
+    {{ busy() === 'delete' ? 'Deleting…' : 'Delete' }}
+  </button>
+</div>
+@if (error()) {
+  <div class="alert alert-danger small mt-2 mb-0" role="alert">{{ error() }}</div>
+}
+
+@if (dialog(); as text) {
+  <app-confirm-dialog
+    [heading]="text.heading"
+    [message]="'“' + event().title + '”: ' + text.message"
+    [confirmLabel]="text.confirm"
+    cancelLabel="Go back"
+    (confirmed)="onConfirmed()"
+    (cancelled)="asking.set(null)"
+  />
+}

@@ -1,0 +1,29 @@
+<section class="container section-space">
+  <h1>How it works</h1>
+  <p class="lead">
+    VolunteerHub connects people who have a few free hours with local events that need them.
+  </p>
+
+  <ol class="flow">
+    @for (step of steps; track step.title) {
+      <li>
+        <span class="node" aria-hidden="true">{{ $index + 1 }}</span>
+        <div class="panel">
+          <p class="who">{{ step.who }}</p>
+          <h2>{{ step.title }}</h2>
+          <p class="mb-0">{{ step.text }}</p>
+        </div>
+      </li>
+    }
+  </ol>
+
+  <div class="d-flex flex-wrap align-items-center gap-4">
+    @if (session.isAuthenticated()) {
+      <a class="btn btn-primary" routerLink="/events">Find a shift</a>
+    } @else {
+      <a class="btn btn-primary" routerLink="/auth/register">Create your account</a>
+      <a class="text-link" routerLink="/events">See the events first</a>
+    }
+    <a class="text-link" routerLink="/contact">Ask us a question</a>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+Quarantined files — not part of Stage 1 (F01–F13) or Stage 2 (F14–F23).
+
+Origin: commit 4ec5d86 "Sync frontend from origin/develop" (Abdallah Frehat, 2026-12-22),
+later partially overwritten by a1556c7 "Update frontend". None of these files were imported,
+registered in app.config.ts / app.routes.ts, or used by any active Stage 1/2 component.
+
+They are preserved here, outside src/ and outside angular.json assets/styles, so teammate
+work and Git history are intact while the active application stays strictly within F01–F23.
+
+Mission ownership (for reference when Stage 3 opens):
+  services/api.ts                 F27–F61 (all backend endpoint methods)
+  models/api.models.ts            F26 (backend DTO shapes)
+  services/session.ts             F28 (JWT session)
+  interceptors/auth.interceptor.ts F29 / F30 (Bearer token + 401 handling)
+  guards/access.ts                F31 (auth/role guards)
+  services/request-state.ts       F30 (HTTP error mapping / request state)
+  services/notices.ts             F23 / F30 (notice signal store)
+  environments/environment.ts     F27 / F33 (apiBaseUrl)
+  styles/styles.scss               leftover SCSS (unused; CSS-only convention adopted)
+  assets/brand-purple.svg,
+  assets/volunteer-mark.svg,
+  assets/shared-purpose.svg       assets conflicting with the approved visual template palette

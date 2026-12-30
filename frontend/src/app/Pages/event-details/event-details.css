@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.detail-page {
+  padding-block: 2rem 5rem;
+}
+
+.detail-image {
+  height: 24rem;
+  border-radius: var(--radius);
+}
+
+.detail-title {
+  margin: 1.2rem 0;
+  font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+  overflow-wrap: anywhere;
+}
+
+.detail-description {
+  font-size: 1.08rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.event-summary {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.event-summary dl {
+  margin: 0.9rem 0 1.5rem;
+}
+
+.event-summary dt {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.event-summary dd {
+  margin-bottom: 0.6rem;
+}
+
+@media (max-width: 991px) {
+  .detail-image {
+    height: 16rem;
+  }
+
+  .event-summary {
+    position: static;
+  }
+}

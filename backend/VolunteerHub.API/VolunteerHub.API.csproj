@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>cf77feb7-2b2d-4231-b551-3d638999d359</UserSecretsId>
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+
+		<PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
+
+		<PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
+
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+
+		
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
+
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+
+		<PackageReference Include="Xamarin.FFImageLoading" Version="2.4.11.982" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\VolunteerHub.Infra\VolunteerHub.Infra.csproj" />
+		<ProjectReference Include="..\VolunteerHub.Core\VolunteerHub.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="wwwroot\images\" />
+	</ItemGroup>
+
+</Project>

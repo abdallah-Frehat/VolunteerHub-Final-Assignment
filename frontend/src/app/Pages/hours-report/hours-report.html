@@ -1,0 +1,119 @@
+<header class="page-heading">
+  <div>
+    <h1>Hours report</h1>
+    <p>
+      {{
+        session.isAdmin()
+          ? 'Credited hours per volunteer, for all events.'
+          : 'Credited hours per volunteer, for the events you coordinate.'
+      }}
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="!report()?.rows?.length"
+    (click)="onExport()"
+  >
+    Export to Excel
+  </button>
+</header>
+
+<section class="panel mb-4" aria-label="Report dates">
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label" for="hr-from">From</label>
+      <input
+        id="hr-from"
+        type="date"
+        class="form-control"
+        [value]="from()"
+        [attr.aria-invalid]="invalidRange()"
+        aria-describedby="hr-help hr-error"
+        (change)="onDate('from', $event)"
+      />
+    </div>
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label" for="hr-to">To</label>
+      <input
+        id="hr-to"
+        type="date"
+        class="form-control"
+        [value]="to()"
+        [attr.aria-invalid]="invalidRange()"
+        aria-describedby="hr-help hr-error"
+        (change)="onDate('to', $event)"
+      />
+    </div>
+  </div>
+  <small id="hr-help" class="d-block text-secondary mt-2"
+    >Both days are included. Dates use UTC and the check-in time.</small
+  >
+  <div id="hr-error" role="alert">
+    @if (invalidRange()) {
+      <small class="text-danger">The end date must not be before the start date.</small>
+    }
+  </div>
+</section>
+
+@let current = state();
+@if (!invalidRange()) {
+  @if (current.status === 'loading') {
+    <app-skeleton-list [count]="4" layout="rows" label="Loading report…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="The report could not be loaded"
+      [message]="current.info.message"
+      [showClear]="false"
+      (retry)="reload$.next()"
+    />
+  } @else if (current.data.rows.length) {
+    <div class="panel table-responsive">
+      <table class="table align-middle">
+        <caption class="visually-hidden">
+          Volunteer hours from
+          {{
+            current.data.from
+          }}
+          to
+          {{
+            current.data.to
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Volunteer</th>
+            <th scope="col">Email</th>
+            <th scope="col" class="text-end">Shifts attended</th>
+            <th scope="col" class="text-end">Total hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of current.data.rows; track row.volunteerId) {
+            <tr>
+              <td>{{ row.fullName }}</td>
+              <td>{{ row.email }}</td>
+              <td class="text-end">{{ row.shiftsAttended }}</td>
+              <td class="text-end">{{ row.totalHours | number: '1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">Total</th>
+            <td class="text-end" data-testid="report-total">
+              <strong>{{ totalHours() | number: '1.0-2' }}</strong>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state
+      heading="No credited hours in these dates"
+      message="Try other dates."
+      [showRetry]="false"
+      [showClear]="false"
+    />
+  }
+}

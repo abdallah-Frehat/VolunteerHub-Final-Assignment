@@ -1,0 +1,110 @@
+<section class="listing-heading">
+  <div class="container">
+    <p class="eyebrow">Volunteer opportunities</p>
+    <h1>Your next good thing starts here.</h1>
+    <p class="lead mb-0">Find a local cause, a welcoming team, and a shift that fits.</p>
+  </div>
+</section>
+
+<section class="container section-space pt-4">
+  <form class="panel filters" [formGroup]="form" role="search" aria-label="Filter events" (ngSubmit)="$event.preventDefault()">
+    <label class="filter-search">
+      <span>Search by title</span>
+      <input id="q-search" type="search" class="form-control" formControlName="search" placeholder="Search events" />
+    </label>
+    <label>
+      <span>City</span>
+      <select id="q-city" class="form-select" formControlName="city">
+        <option value="">Any city</option>
+        @for (city of cities(); track city.value) {
+          <option [value]="city.value">{{ city.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>Skill</span>
+      <select id="q-skill" class="form-select" formControlName="skillId">
+        <option value="">Any skill</option>
+        @for (skill of skills(); track skill.id) {
+          <option [value]="skill.id">{{ skill.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>From</span>
+      <input id="q-from" type="date" class="form-control" formControlName="fromDate" />
+    </label>
+    <label>
+      <span>To</span>
+      <input id="q-to" type="date" class="form-control" formControlName="toDate" />
+    </label>
+  </form>
+
+  @if (datesReversed()) {
+    <p class="alert alert-warning mt-3 mb-0" role="alert">The “To” date is before the “From” date.</p>
+  }
+
+  <div class="results-toolbar" [formGroup]="form">
+    @let current = state();
+    <p class="mb-0" role="status">
+      @if (current.status === 'ready') {
+        {{ current.data.total }} {{ current.data.total === 1 ? 'event' : 'events' }} found
+      }
+    </p>
+    <div class="d-flex flex-wrap gap-3">
+      <label>
+        Sort by
+        <select id="q-sort" class="form-select form-select-sm" formControlName="sort">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Per page
+        <select id="q-size" class="form-select form-select-sm" formControlName="pageSize">
+          @for (size of pageSizes(); track size) {
+            <option [value]="size">{{ size }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (current.status === 'loading') {
+    <app-skeleton-list [count]="6" label="Loading events…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="Events could not be loaded"
+      [message]="current.info.message"
+      [showClear]="hasFilters()"
+      (retry)="onRetry()"
+      (clearFilters)="onClear()"
+    />
+  } @else if (current.data.items.length) {
+    <div class="row g-4">
+      @for (event of current.data.items; track event.id) {
+        <div class="col-md-6 col-lg-4"><app-event-card [event]="event" /></div>
+      }
+    </div>
+    <app-pager
+      [page]="current.data.page"
+      [pageSize]="current.data.pageSize"
+      [total]="current.data.total"
+      (pageChange)="onPage($event)"
+    />
+  } @else if (current.data.total > 0) {
+    <app-empty-state heading="There are no events on this page" [showRetry]="false" [showClear]="false">
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="onPage(1)">Go to the first page</button>
+    </app-empty-state>
+  } @else {
+    <app-empty-state
+      [heading]="hasFilters() ? 'No matching events' : 'No published events yet'"
+      [message]="hasFilters() ? 'Try another city, date, skill, or search term.' : 'Check back soon for new ways to help.'"
+      [showRetry]="!hasFilters()"
+      [showClear]="hasFilters()"
+      (retry)="onRetry()"
+      (clearFilters)="onClear()"
+    />
+  }
+</section>

@@ -1,0 +1,138 @@
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">WORKSPACE FOUNDATION · STAGE 2</p>
+    <h1>Team workspace</h1>
+    <p>Welcome, {{ session.displayName() }} ({{ session.role() ?? 'Member' }}).</p>
+    <p>Layout and shared UI kit preview. All rows below are labelled local fixtures — no API data.</p>
+  </div>
+  <app-badge status="Published" />
+</header>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <app-panel-shell>
+      <div panelHeading>
+        <h2 class="h4 mb-0">Example shifts</h2>
+        <p class="small mb-0">{{ exampleLabel }}</p>
+      </div>
+      <p class="small text-secondary">
+        Total example hours: {{ totalExampleHours() | number: '1.1-2' }}
+        (formatted with DecimalPipe and custom statusLabel pipe)
+      </p>
+      <app-shift-list [shifts]="shifts()" (selectShift)="onSelectShift($event)" />
+      @if (selectedShift(); as current) {
+        <div class="mt-3 pt-3 border-top">
+          <span class="small text-secondary">Selected local example:</span>
+          <strong class="d-block">{{ current.title }}</strong>
+          <small>{{ current.start | date: 'mediumDate' }} · {{ current.durationHours | statusLabel: 'duration' }}</small>
+        </div>
+      }
+    </app-panel-shell>
+  </div>
+
+  <div class="col-lg-5">
+    <app-panel-shell>
+      <div panelHeading>
+        <div>
+          <h2 class="h4 mb-0">Local Profile Preview Form</h2>
+          <p class="small mb-0">F16 UI example · not a saved VolunteerHub profile</p>
+        </div>
+        <span class="status status-Draft">Local fixture</span>
+      </div>
+      <p class="small text-secondary mb-3">
+        Typing updates the component state with <code>[(ngModel)]</code>. Nothing is sent to a
+        backend or stored in a session.
+      </p>
+      <label class="form-label small" for="profile-name">Display name</label>
+      <input
+        #nameInput
+        id="profile-name"
+        name="profileName"
+        type="text"
+        class="form-control"
+        appHighlight
+        appNonBlank
+        placeholder="Local display name"
+        [(ngModel)]="profileDisplayName"
+      />
+      <label class="form-label small mt-3" for="profile-bio">Short bio</label>
+      <textarea
+        #bioInput
+        id="profile-bio"
+        name="profileBio"
+        rows="2"
+        class="form-control"
+        appHighlight
+        placeholder="Local UI fixture bio"
+        [(ngModel)]="profileBio"
+      ></textarea>
+
+      <div class="profile-preview mt-3">
+        <span class="eyebrow mb-1">LIVE PREVIEW (LOCAL ONLY)</span>
+        <strong class="d-block">{{ profileDisplayName || '(empty)' }}</strong>
+        <span class="small text-secondary">{{ profileBio || '(empty)' }}</span>
+      </div>
+
+      @if (refReadout()) {
+        <p class="small text-secondary mt-2 mb-0">{{ refReadout() }}</p>
+      }
+      @if (formError()) {
+        <p class="small text-danger mt-2 mb-0">{{ formError() }}</p>
+      }
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" (click)="onInspectInput(nameInput, '#nameInput')">
+          Inspect #nameInput
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="onInspectInput(bioInput, '#bioInput')">
+          Inspect #bioInput
+        </button>
+        <button type="button" class="text-link" (click)="onResetProfilePreview()">Reset preview</button>
+      </div>
+    </app-panel-shell>
+  </div>
+
+  <div class="col-lg-6">
+    <app-panel-shell>
+      <div panelHeading>
+        <h2 class="h4 mb-0">Example signup table</h2>
+        <p class="small mb-0">F21 presentational child</p>
+      </div>
+      <app-signup-table [signups]="signups()" (inspect)="onSelectShift($event)" />
+    </app-panel-shell>
+  </div>
+
+  <div class="col-lg-6">
+    <app-panel-shell>
+      <div panelHeading>
+        <h2 class="h4 mb-0">Shared data table &amp; dialog</h2>
+        <p class="small mb-0">F23 UI kit</p>
+      </div>
+      <app-data-table [columns]="tableColumns" [rows]="tableRows" (rowAction)="onSelectShift(1)" />
+      <div class="d-flex justify-content-end mt-3">
+        <button type="button" class="btn btn-outline-primary btn-sm" (click)="onRequestConfirm()">
+          Open confirm dialog
+        </button>
+      </div>
+      <app-empty-state
+        heading="Empty state component"
+        message="Shown here as a kit sample; no live data is queried."
+        (retry)="toastService.success('Empty state retry clicked.', 'UI kit check')"
+        (clearFilters)="toastService.info('Empty state clear clicked.', 'UI kit check')"
+      />
+    </app-panel-shell>
+  </div>
+</div>
+
+<app-shift-row [shift]="shifts()[0]" (requested)="onSelectShift($event)" />
+
+@if (confirmOpen()) {
+  <app-confirm-dialog
+    heading="Confirm local example action"
+    message="This dialog only demonstrates the shared confirmation component and toast outcome."
+    confirmLabel="Confirm example"
+    (confirmed)="onConfirmed()"
+    (cancelled)="onCancelled()"
+  />
+}
+
+<p class="small text-secondary mt-4">{{ note() }}</p>

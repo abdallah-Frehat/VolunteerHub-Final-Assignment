@@ -1,0 +1,105 @@
+<header class="page-heading">
+  <div>
+    <h1>Manage skills</h1>
+    <p>Skills that events can require and volunteers can choose.</p>
+  </div>
+</header>
+
+<div class="row g-4">
+  <section class="col-lg-5 order-lg-2" aria-labelledby="skill-form-heading">
+    <form class="panel" (submit)="onSave($event)" novalidate>
+      <h2 id="skill-form-heading">{{ editing() ? 'Rename skill' : 'Add a skill' }}</h2>
+      <label class="form-label mt-3" for="sk-name">Name</label>
+      <input
+        id="sk-name"
+        class="form-control"
+        maxlength="100"
+        [formControl]="name"
+        [attr.aria-invalid]="formError() !== ''"
+        aria-describedby="sk-error"
+      />
+      <div id="sk-error" role="alert">
+        @if (formError()) {
+          <small class="text-danger">{{ formError() }}</small>
+        }
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? 'Saving…' : editing() ? 'Save name' : 'Add skill' }}
+        </button>
+        @if (editing()) {
+          <button type="button" class="btn btn-outline-primary" (click)="onCancelEdit()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="col-lg-7" aria-label="Skills">
+    @if (listError()) {
+      <div class="alert alert-danger" role="alert">{{ listError() }}</div>
+    }
+    @let current = state();
+    @if (current.status === 'loading') {
+      <app-skeleton-list [count]="4" layout="rows" label="Loading skills…" />
+    } @else if (current.status === 'error') {
+      <app-empty-state
+        heading="Skills could not be loaded"
+        [message]="current.info.message"
+        [showClear]="false"
+        (retry)="reload$.next({ quiet: false })"
+      />
+    } @else if (current.data.length) {
+      <ul class="panel list-unstyled mb-0">
+        @for (skill of current.data; track skill.id) {
+          <li class="d-flex justify-content-between gap-3 py-2" [class.border-top]="!$first">
+            <span class="text-break">{{ skill.name }}</span>
+            <span class="d-flex gap-3">
+              <button
+                type="button"
+                class="text-link"
+                [disabled]="busy()"
+                [attr.aria-label]="'Rename ' + skill.name"
+                (click)="onEdit(skill)"
+              >
+                Rename
+              </button>
+              <button
+                type="button"
+                class="text-link"
+                [disabled]="busy()"
+                [attr.aria-label]="'Delete ' + skill.name"
+                (click)="deleting.set(skill)"
+              >
+                Delete
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        heading="No skills yet"
+        message="Add the first one."
+        [showRetry]="false"
+        [showClear]="false"
+      />
+    }
+  </section>
+</div>
+
+@if (deleting(); as skill) {
+  <app-confirm-dialog
+    heading="Delete this skill?"
+    [message]="
+      '“' +
+      skill.name +
+      '” is also removed from every event and volunteer profile that uses it. This cannot be undone.'
+    "
+    confirmLabel="Delete skill"
+    cancelLabel="Go back"
+    (confirmed)="onDelete()"
+    (cancelled)="deleting.set(null)"
+  />
+}

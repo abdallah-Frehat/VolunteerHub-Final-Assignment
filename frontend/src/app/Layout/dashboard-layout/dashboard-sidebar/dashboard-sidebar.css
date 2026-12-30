@@ -1,0 +1,26 @@
+/* Stretch the sidebar to the full page height beside the content. */
+:host {
+  display: flex;
+  flex: none;
+}
+
+/* Bootstrap's .nav is a wrapping row; the sidebar needs one link per line. */
+.nav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.sb-sidenav {
+  overflow-y: auto;
+}
+
+.sb-sidenav-footer label,
+.sb-sidenav-footer small {
+  display: block;
+}
+
+.sb-sidenav-footer label {
+  margin-bottom: 0.25rem;
+  color: #fff;
+  font-weight: 700;
+}

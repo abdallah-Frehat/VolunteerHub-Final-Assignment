@@ -1,0 +1,52 @@
+.when {
+  margin: 1rem 0 0.25rem;
+  color: var(--teal);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.next-title {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.next-title span {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+
+li a {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+li small {
+  display: block;
+  color: var(--ink-soft);
+}

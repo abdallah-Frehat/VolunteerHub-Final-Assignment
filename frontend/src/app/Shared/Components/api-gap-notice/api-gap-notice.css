@@ -1,0 +1,12 @@
+h1 {
+  margin-bottom: 1.25rem;
+}
+
+.blocker-panel dl dt {
+  font-weight: 600;
+}
+
+/* Long API paths wrap inside the panel on narrow screens. */
+.blocker-panel dl dd {
+  overflow-wrap: anywhere;
+}

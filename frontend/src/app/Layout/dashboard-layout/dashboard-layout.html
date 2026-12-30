@@ -1,0 +1,18 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="dashboard-shell" [class.sb-sidenav-toggled]="sidebarOpen() !== wide()">
+  <app-dashboard-header [sidebarOpen]="sidebarOpen()" (toggle)="onToggle()" />
+  <div id="layoutSidenav">
+    <app-dashboard-sidebar (navigated)="onCloseOver()" />
+    @if (sidebarOpen() && !wide()) {
+      <button class="nav-scrim" type="button" aria-label="Close sidebar"
+              (click)="onCloseOver()"></button>
+    }
+    <div id="layoutSidenav_content">
+      <main id="main-content" tabindex="-1" class="workspace-main">
+        <app-breadcrumbs />
+        <router-outlet />
+      </main>
+      <app-dashboard-footer />
+    </div>
+  </div>
+</div>

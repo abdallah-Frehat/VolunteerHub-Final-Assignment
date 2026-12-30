@@ -1,0 +1,30 @@
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        @for (column of columns(); track column) {
+          <th scope="col">{{ column }}</th>
+        }
+        <th scope="col"><span class="visually-hidden">Action</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr>
+          @for (column of columns(); track column) {
+            <td>{{ row[column] }}</td>
+          }
+          <td class="text-end">
+            <button type="button" class="text-link" (click)="rowAction.emit(row)">Inspect</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="columns().length + 1" class="text-center text-secondary py-4">
+            No rows to display in this local example.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

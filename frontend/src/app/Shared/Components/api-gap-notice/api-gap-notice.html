@@ -1,0 +1,31 @@
+<section class="container section-space">
+  <p class="eyebrow">VERIFIED API DEPENDENCY · F34</p>
+  <h1>Backend contract required</h1>
+  @if (gap(); as current) {
+    <div class="panel blocker-panel" role="status">
+      <div class="panel-heading">
+        <div>
+          <h2 class="h5 mb-0">{{ current.title }}</h2>
+          <p class="small mb-0">Affected missions: {{ current.affectedMissions.join(', ') }}</p>
+        </div>
+        <span class="status status-Draft">{{ current.resolution }}</span>
+      </div>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-3">Brief expectation</dt>
+        <dd class="col-sm-9">{{ current.briefExpectation }}</dd>
+        <dt class="col-sm-3">Verified backend</dt>
+        <dd class="col-sm-9">{{ current.verifiedBackendState }}</dd>
+        <dt class="col-sm-3">Frontend data needed</dt>
+        <dd class="col-sm-9">{{ current.requiredFrontendData }}</dd>
+        <dt class="col-sm-3">Owner / decision</dt>
+        <dd class="col-sm-9">{{ current.owner }} · {{ current.decision }}</dd>
+      </dl>
+    </div>
+  } @else {
+    <div class="alert alert-warning" role="alert">No verified API gap is registered for this route.</div>
+  }
+  <p class="small text-secondary mt-3 mb-0">
+    No demo rows or simulated success are shown while this contract is missing.
+    <a routerLink="/dashboard">Return to workspace</a>
+  </p>
+</section>

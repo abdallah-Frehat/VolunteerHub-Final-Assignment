@@ -1,0 +1,28 @@
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Example volunteer</th>
+        <th scope="col">Example shift</th>
+        <th scope="col">Example status</th>
+        <th scope="col"><span class="visually-hidden">Action</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (signup of signups(); track signup.id) {
+        <tr>
+          <td>{{ signup.volunteer }}</td>
+          <td>{{ signup.shift }}</td>
+          <td><app-status-badge [status]="signup.status" /></td>
+          <td class="text-end">
+            <button type="button" class="text-link" (click)="inspect.emit(signup.id)">Inspect</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="text-center text-secondary py-4">No example rows.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

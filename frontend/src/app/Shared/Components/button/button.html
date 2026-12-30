@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="btn"
+  [ngClass]="variant() === 'primary' ? 'btn-primary' : variant() === 'outline' ? 'btn-outline-primary' : 'text-link'"
+  [disabled]="disabled()"
+  [attr.aria-pressed]="pressed()"
+  (click)="activated.emit()"
+>
+  {{ label() }}
+</button>

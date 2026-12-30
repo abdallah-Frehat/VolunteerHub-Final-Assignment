@@ -1,0 +1,258 @@
+<header class="page-heading">
+  <div>
+    @if (mode === 'qr') {
+      <h1>Take QR code</h1>
+      <p>Show the code of a running shift, so volunteers can check in with their phones.</p>
+    } @else {
+      <h1>Attendance report</h1>
+      <p>Choose an event, then a shift, to see who attended and the hours they got.</p>
+    }
+  </div>
+</header>
+
+@if (eventId() === null) {
+  @let list = events();
+  @if (list.status === 'loading') {
+    <app-skeleton-list [count]="3" layout="rows" label="Loading your events…" />
+  } @else if (list.status === 'error') {
+    <div class="alert alert-danger" role="alert">
+      Your events could not be loaded. {{ list.info.message }}
+    </div>
+  } @else if (list.data.length) {
+    <section class="panel" aria-labelledby="pick-heading">
+      <h2 id="pick-heading" class="mb-3">Choose an event</h2>
+      <label class="form-label" for="at-search">Search by event name</label>
+      <input
+        #search
+        id="at-search"
+        type="search"
+        class="form-control mb-3"
+        autocomplete="off"
+        [value]="term()"
+        (input)="term.set(search.value)"
+      />
+      <ul class="list-unstyled mb-0">
+        @for (item of shown(); track item.id) {
+          <li>
+            <a class="event" routerLink="." [queryParams]="{ eventId: item.id }">
+              <span>
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.startDate | date: 'mediumDate' }} · {{ item.city }}</small>
+              </span>
+              <app-badge [status]="item.status" />
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="small mb-0" role="status">
+        @if (!matches().length) {
+          No event has this name.
+        } @else if (matches().length > shown().length) {
+          {{ matches().length - shown().length }} more. Type a name to find them.
+        }
+      </p>
+    </section>
+  } @else {
+    <app-empty-state
+      [heading]="mode === 'qr' ? 'No event is open for check-in' : 'No events to report on'"
+      [message]="
+        mode === 'qr'
+          ? 'Only a published event that has not ended has a QR code.'
+          : 'Events appear here after you publish them.'
+      "
+      [showRetry]="false"
+      [showClear]="false"
+    >
+      <a class="btn btn-primary btn-sm" routerLink="/dashboard/coordinator/events">Manage events</a>
+    </app-empty-state>
+  }
+} @else {
+  @let current = event();
+  <a class="text-link mb-3" routerLink="." [queryParams]="{}">← Choose another event</a>
+  @if (current.status === 'loading') {
+    <app-skeleton-list [count]="1" layout="rows" label="Loading shifts…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="This event could not be loaded"
+      [message]="current.info.message"
+      [showClear]="false"
+      (retry)="reloadEvent$.next()"
+    />
+  } @else {
+    <section class="panel mb-4" aria-labelledby="event-heading">
+      <h2 id="event-heading">{{ current.data.title }}</h2>
+      <p class="small">
+        {{ current.data.startDate | date: 'mediumDate' }} · {{ current.data.location }},
+        {{ current.data.city }}
+      </p>
+      @if (current.data.shifts.length) {
+        <label class="form-label" for="at-shift">Shift</label>
+        <select id="at-shift" class="form-select" (change)="onShift($event)">
+          <option value="" [selected]="shift() === null">Choose a shift</option>
+          @for (item of current.data.shifts; track item.id) {
+            <option [value]="item.id" [selected]="item.id === shiftId()">
+              {{ item.title }} · {{ item.startTime | date: 'MMM d, y, h:mm a' }}
+            </option>
+          }
+        </select>
+      } @else {
+        <p class="mb-0">This event has no shifts.</p>
+      }
+    </section>
+  }
+}
+
+@if (shift(); as selected) {
+  @if (mode === 'qr') {
+    @switch (checkIn()) {
+      @case ('open') {
+        <section class="panel mb-4" aria-labelledby="qr-heading">
+          <h2 id="qr-heading">QR code</h2>
+          <p class="small mt-2">
+            Volunteers scan it with their own phone while signed in. Check-in closes at
+            {{ selected.endTime | date: 'shortTime' }}.
+          </p>
+          <app-shift-qr [shiftId]="selected.id" (refreshed)="reloadRoster$.next({ quiet: true })" />
+        </section>
+      }
+      @case ('early') {
+        <div class="alert alert-warning" role="status">
+          The QR code of this shift opens on {{ opensAt() | date: 'medium' }}, 30 minutes before it
+          starts.
+        </div>
+      }
+      @default {
+        <div class="alert alert-warning" role="status">
+          Check-in for this shift is closed, so it has no QR code.
+          <a
+            routerLink="/dashboard/coordinator/attendance"
+            [queryParams]="{ eventId: eventId(), shiftId: selected.id }"
+            >See its attendance report</a
+          >
+        </div>
+      }
+    }
+  }
+
+  @if (mode === 'report' || checkIn() === 'open') {
+    @let people = roster();
+    @if (people.status === 'loading') {
+      <app-skeleton-list [count]="3" layout="rows" label="Loading the volunteers…" />
+    } @else if (people.status === 'error') {
+      <app-empty-state
+        heading="The volunteers could not be loaded"
+        [message]="people.info.message"
+        [showClear]="false"
+        (retry)="reloadRoster$.next({ quiet: false })"
+      />
+    } @else {
+      @if (mode === 'report' && totals(); as total) {
+        <dl class="totals">
+          <div class="panel">
+            <dt>Attended</dt>
+            <dd data-testid="attended">{{ total.attended }}</dd>
+          </div>
+          <div class="panel">
+            <dt>No show</dt>
+            <dd data-testid="no-show">{{ total.noShow }}</dd>
+          </div>
+          <div class="panel">
+            <dt>Approved, not checked in</dt>
+            <dd data-testid="waiting">{{ total.waiting }}</dd>
+          </div>
+          <div class="panel">
+            <dt>Hours credited</dt>
+            <dd data-testid="hours">{{ total.hours | number: '1.0-2' }}</dd>
+          </div>
+        </dl>
+      }
+      <section class="panel" aria-labelledby="roster-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="roster-heading">{{ mode === 'qr' ? 'Volunteers' : selected.title }}</h2>
+            @if (mode === 'qr') {
+              <p data-testid="waiting">{{ totals()?.waiting }} approved, not checked in yet.</p>
+            } @else {
+              <p>
+                {{ selected.startTime | date: 'medium' }} – {{ selected.endTime | date: 'shortTime' }}
+              </p>
+            }
+          </div>
+          @if (mode === 'report' && checkIn() === 'open') {
+            <a
+              class="btn btn-outline-primary btn-sm"
+              routerLink="/dashboard/coordinator/qr-code"
+              [queryParams]="{ eventId: eventId(), shiftId: selected.id }"
+              >Take QR code</a
+            >
+          }
+        </div>
+        @if (people.data.length) {
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Volunteer</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Checked in</th>
+                  <th scope="col" class="text-end">Hours credited</th>
+                  @if (mode === 'qr') {
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of people.data; track row.signupId) {
+                  <tr>
+                    <td>
+                      {{ row.fullName }}
+                      @if (checkInError()?.signupId === row.signupId) {
+                        <div class="text-danger small" role="alert">
+                          {{ checkInError()?.message }}
+                        </div>
+                      }
+                    </td>
+                    <td><app-badge [status]="row.status" /></td>
+                    <td>{{ row.checkInTime ? (row.checkInTime | date: 'medium') : '—' }}</td>
+                    <td class="text-end">{{ row.hoursCredited | number: '1.0-2' }}</td>
+                    @if (mode === 'qr') {
+                      <td class="text-end">
+                        @if (row.status === 'Approved') {
+                          <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm text-nowrap"
+                            [disabled]="busyId() !== null"
+                            [attr.aria-label]="'Check in ' + row.fullName"
+                            (click)="confirming.set(row)"
+                          >
+                            {{ busyId() === row.signupId ? 'Saving…' : 'Check in' }}
+                          </button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="mb-0">No one has signed up for this shift.</p>
+        }
+      </section>
+    }
+  }
+}
+
+@if (confirming(); as row) {
+  <app-confirm-dialog
+    heading="Check in this volunteer?"
+    [message]="
+      row.fullName +
+      ' is marked as attended and gets the hours of the whole shift. This cannot be undone.'
+    "
+    confirmLabel="Check in"
+    cancelLabel="Go back"
+    (confirmed)="onCheckIn()"
+    (cancelled)="confirming.set(null)"
+  />
+}

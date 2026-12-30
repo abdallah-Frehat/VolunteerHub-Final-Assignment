@@ -1,0 +1,41 @@
+<nav class="navbar navbar-expand-lg public-nav" aria-label="Public navigation">
+  <div class="container">
+    <a class="navbar-brand brand" routerLink="/" (click)="close()">
+      <img src="/brand.svg" width="34" height="34" alt="" />VolunteerHub
+    </a>
+    <button
+      class="navbar-toggler icon-button"
+      type="button"
+      (click)="open.update((value) => !value)"
+      [attr.aria-expanded]="open()"
+      aria-controls="public-navigation"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="public-navigation" [class.show]="open()">
+      <div class="navbar-nav mx-auto">
+        <a class="nav-link" routerLink="/" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }" (click)="close()">Home</a>
+        <a class="nav-link" routerLink="/events" routerLinkActive="active" (click)="close()">
+          Events
+        </a>
+        <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="close()">
+          How it works
+        </a>
+        <a class="nav-link" routerLink="/contact" routerLinkActive="active" (click)="close()">
+          Contact us
+        </a>
+      </div>
+      <div class="d-flex align-items-center gap-3 nav-actions">
+        @if (session.isAuthenticated()) {
+          <button type="button" class="quiet-link" (click)="onLogout()">Sign out</button>
+          <a class="btn btn-primary btn-sm" routerLink="/dashboard" (click)="close()">Workspace</a>
+        } @else {
+          <a class="quiet-link" routerLink="/auth/login" (click)="close()">Sign in</a>
+          <a class="btn btn-primary btn-sm" routerLink="/auth/register" (click)="close()">Register</a>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

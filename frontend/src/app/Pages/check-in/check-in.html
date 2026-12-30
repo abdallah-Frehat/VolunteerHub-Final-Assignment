@@ -1,0 +1,86 @@
+<header class="page-heading">
+  <div>
+    <h1>Check in</h1>
+    <p>Scan the QR code your coordinator is showing. Check-in opens 30 minutes before your shift.</p>
+  </div>
+</header>
+
+@let current = view();
+<div class="desk">
+  @switch (current.step) {
+    @case ('done') {
+      @if (current.step === 'done') {
+        <section class="panel" role="status">
+          <span class="mark" aria-hidden="true">✓</span>
+          <h2>You’re checked in</h2>
+          <p class="mt-2">
+            {{ current.result.message }} Recorded at {{ current.result.checkInTime | date: 'shortTime' }} ·
+            {{ current.result.hoursCredited | number: '1.0-2' }} hours credited
+          </p>
+          <a class="btn btn-outline-primary" routerLink="/dashboard/history">See my hours</a>
+        </section>
+      }
+    }
+    @case ('already') {
+      <section class="panel" role="status">
+        <span class="mark" aria-hidden="true">✓</span>
+        <h2>You were already checked in</h2>
+        <p class="mt-2">Your attendance for this shift is recorded. There is nothing left to do.</p>
+        <a class="btn btn-outline-primary" routerLink="/dashboard/history">See my hours</a>
+      </section>
+    }
+    @case ('failed') {
+      @if (current.step === 'failed') {
+        <section class="panel" role="alert">
+          <h2>You’re not checked in yet</h2>
+          <div class="alert alert-danger mt-3">{{ current.reason }}</div>
+          <p>
+            <strong>Go to the coordinator.</strong> They can record your attendance by hand. Tell them your
+            name, or show them this account: <strong>{{ session.displayName() }}</strong>
+          </p>
+          <button type="button" class="btn btn-primary" (click)="scan()">Scan again</button>
+        </section>
+      }
+    }
+    @case ('scanning') {
+      <section class="camera" aria-label="QR scanner">
+        <video #video muted playsinline autoplay aria-label="Camera view"></video>
+        <div class="frame" aria-hidden="true"></div>
+        <p role="status">{{ hint() || 'Point the camera at the code on the coordinator’s screen.' }}</p>
+        <button type="button" class="btn btn-light" (click)="stop()">Stop</button>
+      </section>
+    }
+    @default {
+      <section class="panel">
+        @if (current.step === 'ready') {
+          <p>Your attendance is recorded as soon as the code is read.</p>
+          <button type="button" class="btn btn-primary scan" (click)="scan()">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M8 9h3v3H8zM14 9h2M14 12v3h2M8 15h3" />
+            </svg>
+            Scan QR code
+          </button>
+          <p class="small mt-3 mb-0">Trouble with the camera? The coordinator can check you in by hand.</p>
+        } @else {
+          <p class="mb-0" role="status">
+            {{
+              current.step === 'sending'
+                ? 'Code read. Recording your attendance…'
+                : 'Opening your camera… Allow it if your browser asks.'
+            }}
+          </p>
+        }
+      </section>
+    }
+  }
+</div>

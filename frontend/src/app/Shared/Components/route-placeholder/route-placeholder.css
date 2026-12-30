@@ -1,0 +1,17 @@
+.planned-route {
+  max-width: 44rem;
+  padding: 2rem;
+  background: var(--paper-deep, #ece6dc);
+  border: 1px solid var(--line, #dfded7);
+  border-radius: 0.75rem;
+}
+
+.planned-route h1 {
+  margin: 0.5rem 0 0.75rem;
+  color: var(--ink, #304b65);
+}
+
+.planned-route p {
+  margin: 0;
+  color: var(--ink-soft, #65737c);
+}

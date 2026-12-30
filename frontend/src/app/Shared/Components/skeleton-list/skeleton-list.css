@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.bone {
+  height: 0.85rem;
+  border-radius: 0.4rem;
+  background: var(--paper-deep);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.bone-title {
+  width: 60%;
+  height: 1.2rem;
+  margin-bottom: 0.8rem;
+}
+
+.bone-image {
+  height: 10rem;
+  margin-bottom: 1.2rem;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

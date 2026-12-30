@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.event strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.event:hover strong {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.totals dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+}

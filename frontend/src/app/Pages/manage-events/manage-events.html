@@ -1,0 +1,92 @@
+<header class="page-heading">
+  <div>
+    <h1>Manage events</h1>
+    <p>{{ session.isAdmin() ? 'Every event in VolunteerHub.' : 'The events you coordinate.' }}</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/dashboard/coordinator/events/new">Create event</a>
+</header>
+
+<section class="panel mb-4" aria-label="Filter events">
+  <div class="row g-3 align-items-end">
+    <div class="col-sm-7 col-lg-5">
+      <label class="form-label" for="me-search">Title</label>
+      <input
+        id="me-search"
+        type="search"
+        class="form-control"
+        [value]="search()"
+        (change)="onFilter('search', $event)"
+      />
+    </div>
+    <div class="col-sm-5 col-lg-3">
+      <label class="form-label" for="me-status">Status</label>
+      <select id="me-status" class="form-select" (change)="onFilter('status', $event)">
+        <option value="" [selected]="!status()">All</option>
+        @for (option of statuses; track option) {
+          <option [value]="option" [selected]="status() === option">{{ option }}</option>
+        }
+      </select>
+    </div>
+    @if (filtered()) {
+      <div class="col-12 col-lg-4">
+        <button type="button" class="text-link" (click)="onClear()">Clear filters</button>
+      </div>
+    }
+  </div>
+</section>
+
+@let current = state();
+@if (current.status === 'loading') {
+  <app-skeleton-list [count]="4" layout="rows" label="Loading events…" />
+} @else if (current.status === 'error') {
+  <app-empty-state
+    heading="Events could not be loaded"
+    [message]="current.info.message"
+    [showClear]="false"
+    (retry)="reload$.next({ quiet: false })"
+  />
+} @else if (current.data.items.length) {
+  <ul class="list-unstyled mb-0">
+    @for (event of current.data.items; track event.id) {
+      <li class="panel mb-3">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <a class="text-link" [routerLink]="['/dashboard/coordinator/events', event.id]">{{
+              event.title
+            }}</a>
+            <small class="d-block">{{ event.location }}, {{ event.city }}</small>
+          </div>
+          <div class="col-7 col-md-4">
+            {{ event.startDate | date: 'mediumDate' }}
+            <small class="d-block">{{ event.startDate | date: 'shortTime' }}</small>
+          </div>
+          <div class="col-5 col-md-2"><app-badge [status]="event.status" /></div>
+          <div class="col-12">
+            <app-event-actions
+              [event]="event"
+              (changed)="reload$.next({ quiet: true })"
+              (deleted)="reload$.next({ quiet: true })"
+              (refused)="reload$.next({ quiet: true })"
+            />
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+  <app-pager
+    [page]="page()"
+    [pageSize]="pageSize"
+    [total]="current.data.total"
+    (pageChange)="onPage($event)"
+  />
+} @else {
+  <app-empty-state
+    [heading]="filtered() ? 'No events match' : 'No events yet'"
+    [message]="
+      filtered() ? 'Try another title or status.' : 'Create an event to start planning its shifts.'
+    "
+    [showRetry]="false"
+    [showClear]="filtered()"
+    (clearFilters)="onClear()"
+  />
+}

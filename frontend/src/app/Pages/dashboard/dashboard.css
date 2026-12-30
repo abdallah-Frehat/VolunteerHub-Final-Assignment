@@ -1,0 +1,84 @@
+/* Chart colors checked for contrast and color-vision differences on the panel background. */
+:host {
+  --attended: #2a6f9e;
+  --no-show: #c44e44;
+  --rest: #d5d6d0;
+
+  display: block;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(max(9rem, 22%), 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.kpis dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.kpis dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.kpis .period {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.legend i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+}
+
+.attended {
+  background: var(--attended);
+}
+
+.no-show {
+  background: var(--no-show);
+}
+
+.rest {
+  background: var(--rest);
+}
+
+.attendance tbody th {
+  width: 60%;
+  min-width: 10rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.bar span:last-child {
+  border-radius: 0 4px 4px 0;
+}

@@ -1,0 +1,20 @@
+<ol class="columns">
+  @for (point of months(); track point.month) {
+    <li
+      [title]="
+        (point.date | date: 'MMMM y') + ': ' + (point.hours | number: '1.0-2') + ' hours'
+      "
+    >
+      <span class="plot">
+        <span class="value">{{ point.hours | number: '1.0-2' }}</span>
+        <span class="column" [style.height.%]="point.percent"></span>
+      </span>
+      <span class="month"
+        >{{ point.date | date: 'MMM' }}<small>{{ point.date | date: 'y' }}</small></span
+      >
+    </li>
+  }
+</ol>
+@if (noHours()) {
+  <p class="small mb-0">No hours were credited in these months.</p>
+}

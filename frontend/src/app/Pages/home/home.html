@@ -1,0 +1,89 @@
+<section class="home-hero">
+  <div class="container">
+    <div class="row align-items-center gy-5 gx-lg-5">
+      <div class="col-lg-6 hero-copy">
+        <span class="community-note"><span class="living-dot"></span>Find your place in the community</span>
+        <h1>Make time for your community.</h1>
+        <p>
+          Join local people making everyday life a little better. Find a cause you care about, choose
+          a shift, and show up.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" routerLink="/events">Find a way to help →</a>
+          <a class="text-link" routerLink="/about">How it works</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img class="hero-image" src="/images/community.svg" width="1000" height="750" alt="" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section-space">
+  <div class="section-title">
+    <div>
+      <h2>Coming up next</h2>
+      <p class="mb-0">A little time can go a long way.</p>
+    </div>
+    <a class="text-link" routerLink="/events">View all events →</a>
+  </div>
+
+  @let current = state();
+  @if (current.status === 'loading') {
+    <app-skeleton-list label="Loading upcoming events…" />
+  } @else if (current.status === 'error') {
+    <app-empty-state
+      heading="Events could not be loaded"
+      [message]="current.info.message"
+      [showClear]="false"
+      (retry)="onRetry()"
+    />
+  } @else if (current.data.items.length) {
+    <div class="row g-4">
+      @for (event of current.data.items; track event.id) {
+        <div class="col-md-6 col-lg-4"><app-event-card [event]="event" /></div>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      heading="No upcoming events yet"
+      message="Check back soon for new ways to help."
+      [showClear]="false"
+      (retry)="onRetry()"
+    />
+  }
+</section>
+
+<section class="how-section">
+  <div class="container">
+    <div class="row gy-5 gx-lg-5">
+      <div class="col-lg-4">
+        <h2>Good intentions. A simple next step.</h2>
+        <p>Volunteer around your schedule, with people who care about the same things.</p>
+        @if (!session.isAuthenticated()) {
+          <a class="btn btn-outline-primary" routerLink="/auth/register">Create your account</a>
+        }
+      </div>
+      <div class="col-lg-8">
+        <ol class="row g-4 list-unstyled mb-0">
+          <li class="col-md-4">
+            <span class="process-number" aria-hidden="true">1</span>
+            <h3>Find your cause</h3>
+            <p>Browse events by city, date, or the skills you want to share.</p>
+          </li>
+          <li class="col-md-4">
+            <span class="process-number" aria-hidden="true">2</span>
+            <h3>Choose a shift</h3>
+            <p>Request a place. A coordinator will review your request.</p>
+          </li>
+          <li class="col-md-4">
+            <span class="process-number" aria-hidden="true">3</span>
+            <h3>Make your time count</h3>
+            <p>Check in, lend a hand, and see your volunteer hours add up.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

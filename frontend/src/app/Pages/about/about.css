@@ -1,0 +1,108 @@
+:host {
+  display: block;
+}
+
+.lead {
+  max-width: 38rem;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 3rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: #fff;
+  background: var(--teal);
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* The line and the arrowhead that lead to the next step. */
+.flow li:not(:last-child)::before,
+.flow li:not(:last-child)::after {
+  position: absolute;
+  content: '';
+}
+
+.flow li:not(:last-child)::before {
+  top: calc(1.625rem - 1px);
+  left: calc(50% + 2.1rem);
+  width: calc(100% - 3.1rem);
+  height: 2px;
+  background: var(--ink);
+}
+
+.flow li:not(:last-child)::after {
+  top: calc(1.625rem - 0.3rem);
+  left: calc(150% - 1.6rem);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: solid var(--ink);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.flow .panel {
+  flex: 1;
+  width: 100%;
+}
+
+.flow h2 {
+  margin-bottom: 0.5rem;
+}
+
+.who {
+  margin-bottom: 0.35rem;
+  color: var(--teal-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Below the width where five steps fit side by side, the flow runs downwards. */
+@media (max-width: 1199px) {
+  .flow {
+    grid-template-columns: minmax(0, 44rem);
+    margin: 2rem 0;
+  }
+
+  .flow li {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .node {
+    flex: none;
+  }
+
+  .flow li:not(:last-child)::before {
+    top: 3.6rem;
+    left: calc(1.625rem - 1px);
+    width: 2px;
+    height: calc(100% - 2.8rem);
+  }
+
+  .flow li:not(:last-child)::after {
+    top: calc(100% + 0.1rem);
+    left: calc(1.625rem - 0.3rem);
+    transform: rotate(135deg);
+  }
+}
