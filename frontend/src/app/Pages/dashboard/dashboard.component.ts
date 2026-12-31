@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, Subject, startWith, switchMap } from 'rxjs';
 import { LoadState, toLoadState } from '../../Core/load-state';
 import { DashboardKpisDto, EventAttendanceDto, MonthlyHoursPointDto } from '../../Models';
@@ -30,6 +30,7 @@ import { VolunteerOverviewComponent } from './volunteer-overview/volunteer-overv
 export class DashboardComponent {
   private readonly api = inject(ApiClient);
   private readonly errors = inject(ErrorService);
+  private readonly router = inject(Router);
   readonly session = inject(SessionService);
 
   /** The dashboard endpoints answer 403 to a Volunteer, so nothing is requested for one. */
@@ -62,6 +63,12 @@ export class DashboardComponent {
       restShare: share(Math.max(0, row.totalSignups - row.attended - row.noShow)),
     }));
   });
+
+  logout(): void {
+    this.api.logout().subscribe({ next: () => undefined, error: () => undefined });
+    this.session.clear();
+    void this.router.navigateByUrl('/auth/login');
+  }
 
   private section<T>(retry$: Subject<void>, request: () => Observable<T>) {
     const state = signal<LoadState<T>>({ status: 'loading' });

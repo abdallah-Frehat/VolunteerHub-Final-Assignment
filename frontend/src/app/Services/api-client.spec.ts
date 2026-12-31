@@ -50,6 +50,7 @@ describe('F27 / F33 ApiClient', () => {
       .register({
         email: 'v@example.org',
         password: 'Pass1234',
+        confirmPassword: 'Pass1234',
         fullName: 'Volunteer One',
         phoneNumber: '0790000000',
       })
@@ -58,6 +59,7 @@ describe('F27 / F33 ApiClient', () => {
     expect(request.request.body).toEqual({
       email: 'v@example.org',
       password: 'Pass1234',
+      confirmPassword: 'Pass1234',
       fullName: 'Volunteer One',
       phoneNumber: '0790000000',
     });

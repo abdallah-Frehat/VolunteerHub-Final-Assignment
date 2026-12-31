@@ -26,7 +26,7 @@ export class DashboardHeaderComponent {
     this.account.set(false);
     this.api.logout().subscribe({ next: () => undefined, error: () => undefined });
     this.session.clear();
-    void this.router.navigateByUrl('/');
+    void this.router.navigateByUrl('/auth/login');
   }
 
   @HostListener('document:keydown.escape')

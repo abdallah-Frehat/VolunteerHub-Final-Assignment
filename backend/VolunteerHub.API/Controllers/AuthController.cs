@@ -43,9 +43,29 @@ namespace VolunteerHub.API.Controllers
 
         [HttpPost("resend-verification")]
         [AllowAnonymous]
-        public async Task<ActionResult<ResendVerificationResponseDto>> ResendVerification(ResendVerificationRequestDto request)
-            => Ok(new ResendVerificationResponseDto(await authService.ResendVerificationAsync(request.Email)));
+        public async Task<ActionResult<ResendVerificationResponseDto>> 
+            ResendVerification(ResendVerificationRequestDto request)
+            => Ok(new ResendVerificationResponseDto
+                (await authService.ResendVerificationAsync(request.Email)));
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        public async Task<ActionResult<MessageResponseDto>> ForgotPassword(
+          ForgotPasswordRequestDto request,
+          [FromServices] IPasswordResetService passwordReset)
+        {
+            await passwordReset.RequestAsync(request);
+            return Ok(new MessageResponseDto("If this email is registered, a reset link is on its way. It works for 15 minutes."));
+        }
 
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        public async Task<ActionResult<MessageResponseDto>> ResetPassword(
+            ResetPasswordRequestDto request,
+            [FromServices] IPasswordResetService passwordReset)
+        {
+            await passwordReset.ResetAsync(request);
+            return Ok(new MessageResponseDto("Your password was changed. Log in with the new one."));
+        }
         [HttpPost("logout")]
         [AllowAnonymous]
         public IActionResult Logout()

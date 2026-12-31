@@ -19,7 +19,8 @@ namespace VolunteerHub.Core.Validators
                 .NotEmpty().WithMessage("Password is required.")
                 .MinimumLength(8).WithMessage("Password must be at least 8 characters.")
                 .MaximumLength(100).WithMessage("Password must not exceed 100 characters.");
-
+            RuleFor(x => x.ConfirmPassword)
+           .Equal(x => x.Password).WithMessage("Passwords do not match.");
             RuleFor(x => x.FullName)
                 .NotEmpty().WithMessage("Full name is required.")
                 .MinimumLength(2).WithMessage("Full name must be at least 2 characters.")

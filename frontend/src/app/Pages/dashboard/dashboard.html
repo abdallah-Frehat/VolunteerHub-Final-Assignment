@@ -1,6 +1,6 @@
 <header class="page-heading">
   <div>
-    <h1>Overview</h1>
+    <h1>Welcome, {{ session.displayName() }}</h1>
     @if (isStaff) {
       <p>
         {{
@@ -13,11 +13,14 @@
       <p>Your next shift and what you have done so far.</p>
     }
   </div>
-  @if (isStaff) {
-    <a class="btn btn-primary" routerLink="/dashboard/coordinator/events/new">Create event</a>
-  } @else {
-    <a class="btn btn-primary" routerLink="/events">Find events</a>
-  }
+  <div class="d-flex flex-wrap gap-2">
+    @if (isStaff) {
+      <a class="btn btn-primary" routerLink="/dashboard/coordinator/events/new">Create event</a>
+    } @else {
+      <a class="btn btn-primary" routerLink="/events">Find events</a>
+    }
+    <button type="button" class="btn btn-outline-primary" (click)="logout()">Logout</button>
+  </div>
 </header>
 
 @if (isStaff) {

@@ -31,7 +31,11 @@ namespace VolunteerHub.Core.Entities
         public List<Event> OrganizedEvents { get; set; } = [];
         public List<ShiftSignup> ShiftSignups { get; set; } = [];
         public List<Notification> Notifications { get; set; } = [];
+        public string? PasswordResetTokenHash { get; set; }
+
+        public DateTime? PasswordResetExpiresAt { get; set; }
     }
+
     public static class Roles
     {
         public const string Admin = "Admin";

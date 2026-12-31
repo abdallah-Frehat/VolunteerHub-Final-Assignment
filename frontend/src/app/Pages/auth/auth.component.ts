@@ -34,6 +34,8 @@ export class AuthComponent {
   readonly submitted = signal(false);
   readonly busy = signal(false);
   readonly inlineError = signal('');
+  /** The API's answer for an address that is already registered, shown under the email field. */
+  readonly emailError = signal('');
   /** Set while the account waits for the code sent to its email address. */
   readonly unconfirmedEmail = signal('');
   readonly resendWaits = signal(false);
@@ -68,10 +70,11 @@ export class AuthComponent {
   submit(): void {
     this.submitted.set(true);
     this.inlineError.set('');
+    this.emailError.set('');
     if (this.busy()) return;
     if (this.registerMode) {
       if (this.registerForm.invalid || this.passwordMismatch()) return;
-      const { confirmPassword: _confirmPassword, ...body } = this.registerForm.getRawValue();
+      const body = this.registerForm.getRawValue();
       this.busy.set(true);
       this.api
         .register(body)
@@ -82,7 +85,11 @@ export class AuthComponent {
             this.askForCode();
             this.onCodeSent(emailSent);
           },
-          error: (error: unknown) => this.inlineError.set(this.errors.report(error).message),
+          error: (error: unknown) => {
+            const info = this.errors.report(error);
+            if (info.status === 409) this.emailError.set(info.message);
+            else this.inlineError.set(info.message);
+          },
         });
       return;
     }
@@ -189,10 +196,10 @@ export class AuthComponent {
       });
   }
 
-  /** A requested page first; otherwise Volunteers land on their real hours and staff on the workspace. */
+  /** A requested page first; otherwise the overview, which greets the user by name. */
   private returnUrl(): string {
     const target = this.route.snapshot.queryParamMap.get('returnUrl');
     if (target && target.startsWith('/') && !target.startsWith('//')) return target;
-    return this.session.isVolunteer() ? '/dashboard/history' : '/dashboard';
+    return '/dashboard';
   }
 }

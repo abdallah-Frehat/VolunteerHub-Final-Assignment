@@ -159,10 +159,9 @@ describe('F35–F38 public discovery', () => {
     expect(request.request.headers.has('Authorization')).toBe(true);
     request.flush(null);
     expect(session.isAuthenticated()).toBe(false);
-    await vi.waitFor(() => expect(router.url).toBe('/'));
+    await vi.waitFor(() => expect(router.url).toBe('/auth/login'));
     harness.detectChanges();
     expect(header().textContent).toContain('Sign in');
-    events().flush({ items: [], page: 1, pageSize: 10, total: 0 });
   });
 
   it('F38: explains the way from an account to credited hours', async () => {
@@ -312,6 +311,13 @@ describe('F35–F38 public discovery', () => {
 
     it('blocks mismatched passwords, then registers and signs in with the emailed code', async () => {
       await harness.navigateByUrl('/auth/register');
+      submit();
+      harness.detectChanges();
+      expect(root().querySelector('#reg-confirm')?.parentElement?.textContent).toContain(
+        'Confirm your password.',
+      );
+      http.expectNone('/api/auth/register');
+
       fill('#reg-name', 'Volunteer One');
       fill('#reg-phone', '0790000000');
       fill('#reg-email', 'v@example.org');
@@ -326,6 +332,7 @@ describe('F35–F38 public discovery', () => {
       submit();
       const request = http.expectOne('/api/auth/register');
       expect(Object.keys(request.request.body).sort()).toEqual([
+        'confirmPassword',
         'email',
         'fullName',
         'password',
@@ -368,10 +375,11 @@ describe('F35–F38 public discovery', () => {
       const login = http.expectOne('/api/auth/login');
       expect(login.request.body).toEqual({ email: 'v@example.org', password: 'Example-Pass1' });
       login.flush({ token: testToken('Volunteer'), expiresAt: '2100-01-01T00:00:00Z' });
-      await vi.waitFor(() => expect(router.url).toBe('/dashboard/history'));
+      await vi.waitFor(() => expect(router.url).toBe('/dashboard'));
       // The address changes just before the page is created and asks for its data.
       const history = await vi.waitFor(() => http.expectOne('/api/volunteers/me/history'));
       history.flush({ totalCreditedHours: 0, attendedShiftsCount: 0, attendedShifts: [] });
+      http.expectOne('/api/me/shifts').flush([]);
     });
 
     it('asks for a code when the email is not confirmed, and says when none was sent', async () => {

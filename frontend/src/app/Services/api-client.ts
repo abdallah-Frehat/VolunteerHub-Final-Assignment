@@ -18,6 +18,7 @@ import {
   LoginRequestDto,
   LoginResponseDto,
   ManualCheckInRequest,
+  MessageResponseDto,
   MarkAllReadResponseDto,
   MonthlyHoursPointDto,
   MyShiftItemDto,
@@ -29,6 +30,7 @@ import {
   RejectSignupRequestDto,
   RegisterRequestDto,
   RegisterResponseDto,
+  ResetPasswordRequestDto,
   SelectVolunteerSkillsRequestDto,
   ShiftCheckInRequest,
   ShiftCheckInResponse,
@@ -111,6 +113,14 @@ export class ApiClient {
 
   resendVerification(email: string): Observable<{ emailSent: boolean }> {
     return this.post<{ emailSent: boolean }>('/auth/resend-verification', { email });
+  }
+
+  forgotPassword(email: string): Observable<MessageResponseDto> {
+    return this.post<MessageResponseDto>('/auth/forgot-password', { email });
+  }
+
+  resetPassword(body: ResetPasswordRequestDto): Observable<MessageResponseDto> {
+    return this.post<MessageResponseDto>('/auth/reset-password', body);
   }
 
   logout(): Observable<void> {

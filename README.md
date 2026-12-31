@@ -1,13 +1,49 @@
 # VolunteerHub
 
-VolunteerHub is an ASP.NET Core Web API for managing volunteer events, shifts, sign-ups, attendance, in-app notifications, and supporting background-email infrastructure. It is being built for the VolunteerHub final-project brief (Dalil Academy / Software Beyond Borders) as a backend-first system using Clean Architecture-style layering.
+## Final assignment: user authentication
+
+**Student:** Abdallah Frehat
+
+Register, Login, Forgot password, a protected page and Logout, built inside the existing VolunteerHub project.
+
+**Technologies:** Angular 22, TypeScript and Bootstrap 5 (frontend); ASP.NET Core Web API on .NET 10, EF Core, FluentValidation, BCrypt, JWT, Hangfire and MailKit (backend); PostgreSQL (database).
+
+| Page | Address | What it does |
+|---|---|---|
+| Register | `/auth/register` | Checks the form in the browser and again in the API, refuses an email that is already registered, and stores only a BCrypt hash of the password. A 6-digit code sent by email confirms the address, then the user is signed in. |
+| Login | `/auth/login` | Returns a JWT. The answer is "Invalid email or password" whether the email or the password is wrong. |
+| Forgot password | `/auth/forgot-password` | Gives the same answer whether or not the email is registered, and emails a link to registered users. |
+| Reset password | `/auth/reset-password?token=...` | The link works once and expires after 15 minutes. Only a SHA-256 hash of its token is stored. |
+| Protected page | `/dashboard` | Shows the user's name and a Logout button. Visitors are sent to Login, and the API answers 401 without a valid token. |
+
+### Quick start
+
+1. Install the [prerequisites](#prerequisites) and set the [configuration values](#2-configure-application-settings-no-secrets-in-git).
+2. Start the API, from the repository root:
+   ```bash
+   dotnet run --project backend/VolunteerHub.API --launch-profile https
+   ```
+3. Start the frontend, in a second terminal:
+   ```bash
+   cd frontend
+   npm ci
+   npm start
+   ```
+4. Open <http://localhost:4200>.
+
+---
+
+## About the project
+
+VolunteerHub is an Angular web application with an ASP.NET Core Web API for managing volunteer events, shifts, sign-ups, attendance, in-app notifications, and supporting background-email infrastructure. It is being built for the VolunteerHub final-project brief (Dalil Academy / Software Beyond Borders) as a backend-first system using Clean Architecture-style layering.
 
 ## Project status (current implementation)
 
-This README documents the **current repository state on the `develop` codebase** (not the full planned brief). Where the brief/roadmap describes features that are not yet implemented or not yet wired end-to-end, this README calls that out explicitly.
+This README documents the **current repository state** (not the full planned brief). Where the brief/roadmap describes features that are not yet implemented or not yet wired end-to-end, this README calls that out explicitly.
 
 Implemented (verified in code):
-- JWT authentication (register/login) and role-based authorization.
+- Angular frontend: public pages, the authentication pages, and a workspace for each role.
+- JWT authentication (register, email verification, login, forgot/reset password, logout) and role-based authorization.
 - Admin user management (list/search/filter, assign role, activate/deactivate).
 - Volunteer profile (view/update own profile, select skills, upload profile photo, hours/history).
 - Skills CRUD (admin-managed) and skill listing.
@@ -23,11 +59,8 @@ Implemented (verified in code):
 - EF Core migrations and startup database migration + seed data.
 
 Not yet implemented / not verified in this repository:
-- Angular frontend application (no frontend folder in this repo).
 - Full FR-23 coverage beyond approval-email enqueue path (e.g., broader notification/workflow email coverage) and full production-email verification.
 - Report export (CSV/PDF) / FR-27-FR-28 reporting scope beyond the implemented volunteer-hours JSON report endpoint.
-- `docs/erd.png` (placeholder folder exists, ERD image not present).
-- Screenshots in `docs/screenshots/` (only `.gitkeep` currently present).
 
 ## Problem and users
 
@@ -42,7 +75,9 @@ Charities often coordinate events through chats/spreadsheets, which makes it har
 
 ### Accounts and authentication
 - Register as a volunteer (`POST /api/Auth/register`).
+- Confirm the email address with a 6-digit code (`POST /api/Auth/verify-email`, `POST /api/Auth/resend-verification`).
 - Login with email/password and receive JWT (`POST /api/Auth/login`).
+- Ask for a password reset link (`POST /api/Auth/forgot-password`) and choose a new password with it (`POST /api/Auth/reset-password`).
 - Protected endpoints require valid JWT (`401` for missing/invalid auth; `403` for forbidden role/ownership cases).
 - Deactivated users cannot log in.
 
@@ -136,7 +171,7 @@ Notes:
 ## Technology stack (verified)
 
 **Backend**
-- .NET `net10.0` (all projects target `net10.0`; `global.json` pins SDK `10.0.403` with `rollForward: latestPatch`)
+- .NET `net10.0` (all projects target `net10.0`; `backend/global.json` pins SDK `10.0.302` with `rollForward: latestFeature`)
 - ASP.NET Core Web API
 - EF Core `10.0.15` + Npgsql provider (`Npgsql.EntityFrameworkCore.PostgreSQL` `10.0.3`)
 - JWT auth (`Microsoft.AspNetCore.Authentication.JwtBearer` `10.0.16`)
@@ -151,10 +186,12 @@ Notes:
 - PostgreSQL (configured via Npgsql connection string)
 
 **Frontend**
-- No frontend project is present in this repository.
+- Angular `22.3` (standalone components, signals, reactive forms), TypeScript `6.0`, RxJS `7.8`
+- Bootstrap `5.3`
 
 **Tests**
-- xUnit test project (`VolunteerHub.Tests`, `net10.0`)
+- Backend: xUnit test project (`VolunteerHub.Tests`, `net10.0`)
+- Frontend: Vitest, run by the Angular CLI
 
 ## Architecture
 
@@ -167,7 +204,8 @@ The backend follows a layered Clean Architecture-style structure:
 
 ```mermaid
 flowchart LR
-    Client[Client / Swagger / API Consumer] --> API[VolunteerHub.API\nControllers + Middleware + Auth Policies]
+    Web[Angular frontend] --> API
+    Client[Swagger / API Consumer] --> API[VolunteerHub.API\nControllers + Middleware + Auth Policies]
     API --> Core[VolunteerHub.Core\nEntities + DTOs + Interfaces + Validators + Domain Rules]
     API --> Infra[VolunteerHub.Infra\nEF Repositories + Services + Security + Email + QR + Storage]
     Infra --> Core
@@ -182,13 +220,20 @@ flowchart LR
 ```text
 .
 ├── README.md
-├── VolunteerHub.slnx                    # Solution (includes backend projects)
-├── global.json                          # .NET SDK pin (10.0.403, rollForward latestPatch)
 ├── docs/
-│   └── screenshots/                     # Screenshot folder (.gitkeep only currently)
-├── .config/dotnet-tools.json            # Local dotnet tool manifest (dotnet-ef)
+│   ├── erd.png                          # Database diagram
+│   └── screenshots/                     # Swagger, Hangfire and pgAdmin screenshots
+├── frontend/                            # Angular application
+│   ├── proxy.conf.json                  # Sends /api to https://localhost:7169 during development
+│   └── src/app/
+│       ├── Pages/                       # auth, forgot-password, reset-password, dashboard, ...
+│       ├── Services/                    # API client, session, errors
+│       └── app.routes.ts                # Routes and guards
 └── backend/
-    ├── VolunteerHub.slnx                # Backend solution
+    ├── VolunteerHub.slnx                # Solution
+    ├── global.json                      # .NET SDK pin
+    ├── .config/dotnet-tools.json        # Local dotnet tool manifest (dotnet-ef)
+    ├── setup-email.sh                   # Connects the API to a Gmail account
     ├── VolunteerHub.API/                # ASP.NET Core Web API (Program.cs, controllers, middleware, auth)
     ├── VolunteerHub.Core/               # Domain/entities, DTOs, interfaces, validators, exceptions
     ├── VolunteerHub.Infra/              # EF Core, migrations, repositories, services, security, email/QR
@@ -205,7 +250,8 @@ Important API folders/files:
 
 ## Prerequisites
 
-- .NET SDK 10.x (repo `global.json` pins `10.0.403` with `latestPatch` roll-forward)
+- .NET SDK 10.x (`backend/global.json` pins `10.0.302` with `latestFeature` roll-forward)
+- Node.js 22.22.3+, 24.15+ or 26+, with npm
 - PostgreSQL (local or remote)
 - `dotnet-ef` tool (local manifest included) for migrations/DB commands
 - Optional: Docker (useful for running a local Mailpit SMTP test inbox)
@@ -216,7 +262,7 @@ Important API folders/files:
 
 ```bash
 git clone <your-repo-url>
-cd volunteerhub-01
+cd <repository-folder>
 dotnet restore backend/VolunteerHub.slnx
 ```
 
@@ -254,7 +300,20 @@ dotnet user-secrets --project backend/VolunteerHub.API set "Smtp:UseSsl" "false"
 # Username/Password: leave unset/empty for Mailpit local inbox; set both if your SMTP provider requires auth
 ```
 
-Environment variable alternative (ASP.NET config): use `__` as separator, e.g. `ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Smtp__Host`.
+To send real emails through Gmail, run `backend/setup-email.sh` in Git Bash instead. It asks for the address and an [App password](https://myaccount.google.com/apppasswords), sends a test email, and saves the settings in user-secrets.
+
+The same settings can be given as environment variables. Names only; never commit the values:
+
+| Variable | Purpose |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | PostgreSQL connection string |
+| `Jwt__Key` | Secret key that signs the tokens |
+| `Jwt__Issuer`, `Jwt__Audience` | Issuer and audience of the tokens |
+| `Jwt__ExpiresInHours` | Token lifetime in hours. Without it every token expires at once and nobody can log in |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__UseSsl` | Mail server |
+| `Smtp__Username`, `Smtp__Password` | Mail account |
+| `Smtp__FromAddress`, `Smtp__FromName` | Sender of the emails |
+| `Frontend__BaseUrl` | Address of the site in email links (optional, default `http://localhost:4200`) |
 
 ### 3. Database migration and seeding
 
@@ -263,15 +322,18 @@ On startup, the API applies EF Core migrations automatically (`db.Database.Migra
 Manual migration command (optional / explicit):
 
 ```bash
+cd backend
 dotnet tool restore
-dotnet ef database update --project backend/VolunteerHub.Infra/VolunteerHub.Infra.csproj --startup-project backend/VolunteerHub.API/VolunteerHub.API.csproj
+dotnet ef database update --project VolunteerHub.Infra --startup-project VolunteerHub.API
 ```
 
 ## Run the backend
 
 ```bash
-dotnet run --project backend/VolunteerHub.API/VolunteerHub.API.csproj
+dotnet run --project backend/VolunteerHub.API --launch-profile https
 ```
+
+The `https` profile is needed by the frontend, which sends its API requests to port 7169.
 
 Default local URLs (from `launchSettings.json`):
 - HTTP: `http://localhost:5216`
@@ -286,13 +348,30 @@ Hangfire dashboard (Admin-only):
 
 > Note: The dashboard authorization checks the authenticated user role (Admin). If you open it directly in a browser without an authenticated admin context, access will be denied.
 
+## Run the frontend
+
+With the API running:
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+Then open <http://localhost:4200>.
+
 ## API overview (actual controllers)
 
 Base API route prefix is `/api/...` (controller-specific routes below).
 
 ### Auth (`/api/Auth`)
 - `POST /api/Auth/register` - register volunteer (anonymous)
+- `POST /api/Auth/verify-email` - confirm the email address with the 6-digit code (anonymous)
+- `POST /api/Auth/resend-verification` - send a new code (anonymous)
 - `POST /api/Auth/login` - login and receive JWT (anonymous)
+- `POST /api/Auth/forgot-password` - email a password reset link (anonymous; same answer for every address)
+- `POST /api/Auth/reset-password` - set a new password with the token from the link (anonymous)
+- `POST /api/Auth/logout` - end the session
 
 ### Admin users (`/api/admin/users`) [Admin]
 - `GET /api/admin/users` - list/search/filter users (pagination)
@@ -360,7 +439,9 @@ Base API route prefix is `/api/...` (controller-specific routes below).
 
 - **JWT Bearer** authentication is configured in `Program.cs`.
 - JWT settings are bound from `Jwt` config (`Issuer`, `Audience`, `ExpiresInHours`, `Key`).
-- Token claims include user id (`NameIdentifier`), email, and role.
+- Token claims include user id (`NameIdentifier`), name, email, and role.
+- The frontend keeps the token in `sessionStorage`, so the session survives a refresh and ends when the tab is closed.
+- A password reset does not cancel tokens that were already issued; they stay valid until they expire.
 - `ICurrentUser` reads identity from JWT claims only (not request body).
 - Role policies are defined in `AuthorizationPolicies` (`AdminOnly`, `VolunteerOnly`, `EventStaff`, `AuthenticatedUser`).
 - Ownership checks for coordinator-owned event operations are enforced in services/guard (`EventOwnershipGuard`, service methods).
@@ -405,6 +486,8 @@ Additional seeded volunteer accounts (same password pattern):
 
 > These are development/demo credentials seeded by code for local/testing use. Change/remove them for any non-local/shared environment.
 
+> The API sends no email to the demo accounts, so test Forgot password with a new account that uses a real address.
+
 ## Business workflows (implemented)
 
 ### Event lifecycle
@@ -448,6 +531,11 @@ Run all tests:
 dotnet test backend/VolunteerHub.slnx
 ```
 
+```bash
+cd frontend
+npm test -- --watch=false
+```
+
 The `VolunteerHub.Tests` project contains automated tests covering areas such as:
 - authorization/policy/current-user behavior
 - validation and exception handling
@@ -460,12 +548,9 @@ Some tests are integration-style and use EF Core/SQLite or HTTP pipeline setups 
 
 ## Known limitations / discrepancies (important)
 
-- No frontend/Angular app in this repository (brief expects frontend; not present here).
+- The password reset API has no automated backend tests yet. The two frontend pages have tests.
 - FR-23 is still partial: approval-email Hangfire enqueue exists, but not every notification type/workflow is email-integrated and full end-to-end production email flow should still be validated.
 - Reporting is partial: volunteer-hours JSON report endpoint exists, but export (CSV/PDF) and broader FR-27/FR-28 reporting deliverables are not present.
-- Dashboard/report frontend visualization is not present in this backend repo (API endpoints exist).
-- `docs/erd.png` is missing (docs folder exists, but no ERD image).
-- `docs/screenshots/` contains only `.gitkeep` (no screenshots committed).
 - README/team ownership details below are based on visible git history in this repository; if your team has an official ownership matrix, replace/extend it.
 
 ## Team / ownership (from git history)
@@ -485,9 +570,8 @@ Ownership (observed from commit/PR messages; approximate):
 ## Development notes
 
 - Solution files:
-  - `VolunteerHub.slnx` (root)
-  - `backend/VolunteerHub.slnx` (backend-only)
-- Local EF tool is pinned in `.config/dotnet-tools.json` (`dotnet-ef` `10.0.15`).
+  - `backend/VolunteerHub.slnx`
+- Local EF tool is pinned in `backend/.config/dotnet-tools.json` (`dotnet-ef` `10.0.15`).
 - Use `dotnet tool restore` before `dotnet ef` commands if the tool is not installed globally.
 
 ## License

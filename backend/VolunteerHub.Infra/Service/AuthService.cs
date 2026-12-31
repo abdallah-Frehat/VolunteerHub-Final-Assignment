@@ -29,8 +29,7 @@ namespace VolunteerHub.Infra.Service
             var user = await users.GetByEmailAsync(dto.Email);
 
             if (user is null || !hasher.Verify(dto.Password, user.PasswordHash))
-                throw new UnauthorizedException("Invalid Email Or Password");
-
+                throw new UnauthorizedException("Invalid email or password");
             if (!user.IsActive)
                 throw new ForbiddenException("Account is deactivated");
 
@@ -51,7 +50,7 @@ namespace VolunteerHub.Infra.Service
             var existingUser = await users.GetByEmailAsync(dto.Email);
             if (existingUser is not null)
             {
-                throw new ConflictException("Email already exists");
+                throw new ConflictException("This email is already registered.");
             }
 
             var role = await roleRepository.GetByNameAsync(Roles.Volunteer);
@@ -63,7 +62,7 @@ namespace VolunteerHub.Infra.Service
             var newUser = new User
             {
                 FullName = dto.FullName,
-                Email = dto.Email,
+                Email = dto.Email.Trim().ToLower(),
                 PhoneNumber = dto.PhoneNumber,
                 PasswordHash = hasher.Hash(dto.Password),
                 RoleId = role.Id,

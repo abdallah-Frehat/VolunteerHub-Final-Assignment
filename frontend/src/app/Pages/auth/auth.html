@@ -81,6 +81,8 @@
               <input id="reg-email" type="email" class="form-control" formControlName="email" autocomplete="email" />
               @if (submitted() && registerForm.controls.email.invalid) {
                 <small class="text-danger">Enter a valid email address.</small>
+              } @else if (emailError()) {
+                <small class="text-danger" role="alert">{{ emailError() }}</small>
               }
             </div>
             <div class="mb-3">
@@ -96,7 +98,9 @@
             <div class="mb-4">
               <label class="form-label" for="reg-confirm">Confirm password</label>
               <input id="reg-confirm" type="password" class="form-control" formControlName="confirmPassword" autocomplete="new-password" />
-              @if (submitted() && passwordMismatch()) {
+              @if (submitted() && registerForm.controls.confirmPassword.invalid) {
+                <small class="text-danger">Confirm your password.</small>
+              } @else if (submitted() && passwordMismatch()) {
                 <small class="text-danger">Passwords do not match.</small>
               }
             </div>
@@ -122,6 +126,7 @@
               @if (submitted() && loginForm.controls.password.invalid) {
                 <small class="text-danger">Enter your password.</small>
               }
+              <a class="text-link small d-inline-block mt-2" routerLink="/auth/forgot-password">Forgot password?</a>
             </div>
             <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
               {{ busy() ? 'Signing in…' : 'Sign in' }}
@@ -130,9 +135,9 @@
         }
 
         <p class="small text-secondary mt-4 mb-0">
-          {{ registerMode ? 'Already registered?' : 'New to VolunteerHub?' }}
+          {{ registerMode ? 'Already have an account?' : 'Don’t have an account?' }}
           <a class="text-link" [routerLink]="registerMode ? '/auth/login' : '/auth/register'" queryParamsHandling="preserve">
-            {{ registerMode ? 'Sign in' : 'Create an account' }}
+            {{ registerMode ? 'Log in' : 'Register' }}
           </a>
           · <a class="text-link" routerLink="/events">Browse events</a>
         </p>

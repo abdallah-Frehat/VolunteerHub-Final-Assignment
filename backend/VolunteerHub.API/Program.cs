@@ -132,6 +132,7 @@ builder.Services.AddScoped<IEmailService, MailKitEmailService>();
 builder.Services.AddSingleton<EmailContent>();
 builder.Services.AddScoped<SignupEmailJob>();
 builder.Services.AddScoped<VerificationEmailSender>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();//Reeset 
 builder.Services.AddScoped<ShiftReminderJob>();
 builder.Services.AddScoped<NoShowJob>();
 builder.Services.AddScoped<CompleteEventsJob>();

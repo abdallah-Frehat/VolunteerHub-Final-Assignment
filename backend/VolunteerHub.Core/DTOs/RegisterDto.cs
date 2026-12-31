@@ -4,10 +4,11 @@ using System.Text;
 namespace VolunteerHub.Core.DTOs
 {
     public record RegisterRequestDto(
-        string Email,
-        string Password,
-        string FullName,
-        string PhoneNumber);
+    string Email,
+    string Password,
+    string ConfirmPassword,
+    string FullName,
+    string PhoneNumber);
 
     // No token: the new account can sign in only after its email address is verified.
     public record RegisterResponseDto(

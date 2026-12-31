@@ -54,7 +54,7 @@ public sealed class EmailVerificationAndGroupLinkTests : IAsyncLifetime
     {
         var auth = Auth();
         var registered = await auth.RegisterAsync(
-            new RegisterRequestDto("new@example.org", Password, "New Volunteer", "0790000000"));
+            new RegisterRequestDto("new@example.org", Password, Password, "New Volunteer", "0790000000"));
         Assert.True(registered.EmailSent);
         await Assert.ThrowsAsync<EmailNotVerifiedException>(() => LoginAsync(auth, "new@example.org"));
 
@@ -76,7 +76,7 @@ public sealed class EmailVerificationAndGroupLinkTests : IAsyncLifetime
         var auth = Auth();
         _email.Fail = true;
         Assert.False((await auth.RegisterAsync(
-            new RegisterRequestDto("new@example.org", Password, "New Volunteer", "0790000000"))).EmailSent);
+            new RegisterRequestDto("new@example.org", Password, Password, "New Volunteer", "0790000000"))).EmailSent);
         Assert.False(await auth.ResendVerificationAsync("new@example.org"));
 
         _email.Fail = false;

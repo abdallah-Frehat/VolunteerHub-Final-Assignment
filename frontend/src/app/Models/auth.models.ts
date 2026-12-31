@@ -15,8 +15,19 @@ export interface LoginResponseDto {
 export interface RegisterRequestDto {
   email: string;
   password: string;
+  confirmPassword: string;
   fullName: string;
   phoneNumber: string;
+}
+
+export interface ResetPasswordRequestDto {
+  token: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface MessageResponseDto {
+  message: string;
 }
 
 export interface RegisterResponseDto {

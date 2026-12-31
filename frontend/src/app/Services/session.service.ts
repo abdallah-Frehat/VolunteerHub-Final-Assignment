@@ -15,12 +15,14 @@ export interface JwtClaims {
   role: Role | null;
   userId: number | null;
   email: string;
+  fullName: string;
   exp: number | null;
 }
 
 const STORAGE_KEY = 'volunteerhub.session';
 const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
 const ID_CLAIM = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
+const NAME_CLAIM = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name';
 const EMAIL_CLAIM = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress';
 
 /** Reads role, user id and expiry from the JWT issued by JwtTokenService. */
@@ -41,6 +43,7 @@ export function decodeJwtClaims(token: string): JwtClaims | null {
       role: isRole(rawRole) ? rawRole : null,
       userId: Number.isInteger(id) && id > 0 ? id : null,
       email: typeof payload[EMAIL_CLAIM] === 'string' ? String(payload[EMAIL_CLAIM]) : '',
+      fullName: typeof payload[NAME_CLAIM] === 'string' ? String(payload[NAME_CLAIM]) : '',
       exp: Number.isFinite(exp) && exp > 0 ? exp : null,
     };
   } catch {
@@ -78,7 +81,7 @@ export class SessionService {
       expiresAt: response.expiresAt,
       userId: claims?.userId ?? null,
       role: claims?.role ?? null,
-      fullName: '',
+      fullName: claims?.fullName ?? '',
       email: claims?.email ?? '',
     });
   }

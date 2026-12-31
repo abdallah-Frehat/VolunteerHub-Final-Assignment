@@ -23,7 +23,8 @@ namespace VolunteerHub.Infra.Data.Configuration
 
             builder.Property(u => u.EmailVerificationCodeHash)
                 .HasMaxLength(100);
-
+            builder.Property(u => u.PasswordResetTokenHash)
+                .HasMaxLength(64);
             builder.Property(u => u.PasswordHash)
                 .IsRequired();
 

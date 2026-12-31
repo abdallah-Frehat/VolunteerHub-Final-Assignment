@@ -63,6 +63,24 @@ export const routes: Routes = [
         data: { breadcrumb: 'Register', register: true },
         loadComponent: () => import('./Pages/auth/auth.component').then((m) => m.AuthComponent),
       },
+      {
+        path: 'auth/forgot-password',
+        title: 'VolunteerHub · Forgot password',
+        data: { breadcrumb: 'Forgot password' },
+        loadComponent: () =>
+          import('./Pages/forgot-password/forgot-password/forgot-password').then(
+            (m) => m.ForgotPasswordComponent,
+          ),
+      },
+      {
+        path: 'auth/reset-password',
+        title: 'VolunteerHub · Reset password',
+        data: { breadcrumb: 'Reset password' },
+        loadComponent: () =>
+          import('./Pages/reset-password/reset-password/reset-password').then(
+            (m) => m.ResetPasswordComponent,
+          ),
+      },
     ],
   },
   {

@@ -12,9 +12,10 @@ namespace VolunteerHub.Infra.Repository
     {
         public async Task<User?> GetByEmailAsync(string email)
         {
+            var normalized = email.Trim().ToLower();
             return await db.Users
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.Email == email);
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == normalized);
         }
         public async Task<bool> TryUseVerificationAttemptAsync(int userId, int limit) =>
             await db.Users
